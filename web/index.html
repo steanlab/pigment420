@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge420</title>
+<meta name="description" content="badge420: Web Bluetooth console for Polaris Pro 420 QN (400x300 BWRY e-paper). Badges, gallery labels, slideshow.">
+<link rel="manifest" href="pwa/manifest.webmanifest">
+<meta name="theme-color" content="#14161a">
+<style>
+:root{--bg:#f4f5f7;--fg:#1c1f24;--card:#fff;--bd:#d5d9e0;--acc:#2563eb;--mut:#6b7280;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--log:#0f172a;--logfg:#d1fae5}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e6e8eb;--card:#1e2126;--bd:#343a43;--acc:#60a5fa;--mut:#9aa3af;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--log:#0b0d10;--logfg:#a7f3d0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:12px 16px 48px}
+main{max-width:880px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
+h1{font-size:18px;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+button{font:inherit;padding:7px 13px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500}
+button.sm{padding:4px 9px;font-size:13px}
+button.danger{border-color:#d33;color:#d33}
+input,select,textarea{font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+input[type=text]{width:14em}
+input[type=range]{padding:0;width:8.5em}
+textarea{width:100%;min-height:66px;resize:vertical}
+progress{width:100%;height:8px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:12px}
+.pvbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+#prev{touch-action:none;cursor:grab;width:400px;max-width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;image-rendering:pixelated;background:#fff}
+#prev.port{width:300px}
+#st,small,label{color:var(--mut)}
+label{font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);color:var(--fg)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1 1 auto}
+.cols{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.cols>div:first-child{flex:1 1 280px}
+.cols>div:last-child{flex:0 0 auto;max-width:100%}
+.banner{padding:9px 12px;border-radius:10px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);font-size:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.banner[hidden]{display:none}
+.warnbox{padding:8px 10px;border-radius:8px;background:#fde8e8;color:#8a1f1f;border:1px solid #d33;font-size:13px;margin-bottom:8px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3b1b1b;color:#fecaca}}
+#log{background:var(--log);color:var(--logfg);font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;height:240px;overflow:auto;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+#log .tx{color:#93c5fd}#log .sys{color:#fbbf24}
+details.card>summary{cursor:pointer;font-weight:600;font-size:14px;list-style-position:inside}
+details.card[open]>summary{margin-bottom:10px}
+.mask-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid var(--bd);border-radius:8px;width:94px}
+.mask-item small{font-size:11px;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-on{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--acc);color:#fff;margin-left:4px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 data-t="app_title">badge420 — экран e-paper 4,20″</h1>
+  <div class="row" style="margin:0">
+    <button id="bInstall" class="sm" hidden data-t="install">Установить</button>
+    <button id="bLang" class="sm" title="Language / Язык">EN</button>
+  </div>
+</header>
+
+<div class="card">
+  <div class="row">
+    <button id="bConn" class="pri" data-t="connect">Подключиться</button>
+    <button id="bDisc" disabled data-t="disconnect">Отключиться</button>
+    <button id="bRe" hidden data-t="reconnect">Подключиться снова</button>
+    <button id="bBlink" class="nc sm" disabled data-t="blink">Мигнуть</button>
+    <span id="st"></span><small id="tmr"></small>
+  </div>
+  <div class="row"><small id="connHint" data-t="conn_hint">Для подключения коснитесь метки телефоном (NFC) или магнитом, затем нажмите «Подключиться» (Chrome/Edge). </small>
+    <label style="margin-left:4px"><input type="checkbox" id="showAll"> <span data-t="show_all">показать все BLE-устройства</span></label></div>
+  <div id="health" class="pills" hidden></div>
+</div>
+
+<div id="emptyHint" class="banner" hidden>
+  <span data-t="empty_hint">На метке пока нет слайдов. Выберите картинку или создайте бейдж ниже и нажмите «Загрузить и показать».</span>
+  <button class="sm" id="bHideEmpty" data-t="ok">Понятно</button>
+</div>
+
+<div class="card">
+  <h2 data-t="slots_h">Слайды в памяти метки</h2>
+  <div class="row"><button class="nc sm" id="bList" disabled data-t="refresh">Обновить</button><span id="free"><small>…</small></span></div>
+  <div class="row"><small id="drawInfo"></small></div>
+  <table>
+    <thead><tr><th data-t="th_slide">Слайд</th><th data-t="th_size">Размер</th><th data-t="th_act"></th></tr></thead>
+    <tbody id="slotRows"><tr><td colspan="3"><small data-t="list_wait">список ещё не получен</small></td></tr></tbody>
+  </table>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="nc sm danger" id="bEraseAll" disabled data-t="erase_all">Стереть все слоты</button></div>
+</div>
+
+<div class="card">
+  <h2 data-t="new_h">Новый слайд</h2>
+  <div class="tabs">
+    <button id="tabPhoto" class="pri" data-t="tab_photo">Картинка (фото / арт)</button>
+    <button id="tabDesign" data-t="tab_design">Конструктор (бейдж / этикетка)</button>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="row">
+        <label data-t="layout">макет</label>
+        <select id="layout">
+          <option value="land" data-t="lay_land">Альбом (400×300)</option>
+          <option value="port" data-t="lay_port">Портрет (300×400)</option>
+        </select>
+        <label><input type="checkbox" id="flip180"> <span data-t="flip180">перевернуть на 180°</span></label>
+      </div>
+
+      <div id="panePhoto">
+        <div class="row"><input type="file" id="file" accept="image/*"></div>
+        <div class="row">
+          <label data-t="fit">вписать</label>
+          <select id="fit">
+            <option value="cover" data-t="fit_cover">заполнить (обрезать)</option>
+            <option value="contain" data-t="fit_contain">целиком (белые поля)</option>
+            <option value="stretch" data-t="fit_stretch">растянуть</option>
+          </select>
+          <label data-t="rot">поворот</label>
+          <select id="rot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+        </div>
+        <div class="row">
+          <label data-t="zoom">масштаб</label><input type="range" id="zoom" min="100" max="400" value="100"><span id="zoomVal">100%</span>
+          <button class="sm" id="bPan0" data-t="reset">сброс</button>
+        </div>
+        <div class="row"><small data-t="pan_hint">Двигайте картинку на превью пальцем или мышью, колесо меняет масштаб.</small></div>
+        <div class="row">
+          <label data-t="pal_lbl">цвета</label>
+          <select id="palMode">
+            <option value="bwry" data-t="pal_bwry">4 цвета (фото и арт)</option>
+            <option value="bwr" data-t="pal_bwr">Ч/Б + Красный</option>
+            <option value="bwy" data-t="pal_bwy">Ч/Б + Жёлтый</option>
+            <option value="bw" data-t="pal_bw">Только Ч/Б (текст, QR)</option>
+          </select>
+          <label data-t="dith">растр</label>
+          <select id="dith">
+            <option value="fs" data-t="dith_fs">Флойд–Стейнберг (фото)</option>
+            <option value="atk" data-t="dith_atk">Аткинсон (графика, текст)</option>
+            <option value="bay" data-t="dith_bay">Упорядоченный</option>
+            <option value="none" data-t="dith_none">Без растра</option>
+          </select>
+        </div>
+        <div class="row">
+          <label data-t="bri">яркость</label><input type="range" id="bri" min="-60" max="60" value="0"><span id="briVal">0</span>
+          <label data-t="con">контраст</label><input type="range" id="con" min="-60" max="60" value="0"><span id="conVal">0</span>
+        </div>
+      </div>
+
+      <div id="paneDesign" hidden>
+        <div class="row">
+          <label data-t="theme">стиль</label>
+          <select id="desTheme">
+            <option value="gallery" data-t="th_gallery">Галерея (белый фон, красная линия)</option>
+            <option value="badge" data-t="th_badge">Бейдж (тёмная шапка, жёлтый акцент)</option>
+            <option value="alert" data-t="th_alert">Статус (жёлтая карточка)</option>
+            <option value="dark" data-t="th_dark">Тёмный (инверсный)</option>
+          </select>
+        </div>
+        <div class="row"><input type="text" id="desH1" style="width:100%" data-ph="ph_h1" placeholder="Заголовок (имя или автор)" value="BADGE420"></div>
+        <div class="row"><input type="text" id="desH2" style="width:100%" data-ph="ph_h2" placeholder="Подзаголовок (должность или год, техника)" value="Polaris Pro 420 QN"></div>
+        <div class="row"><textarea id="desBody" data-ph="ph_body" placeholder="Основной текст (переносы строк сохраняются)">4.20" 400x300 BWRY
+e-paper display</textarea></div>
+        <div class="row"><input type="text" id="desFoot" style="width:100%" data-ph="ph_foot" placeholder="Нижняя строка (зал, статус, контакт)" value="NFC / Magnet ready"></div>
+        <div class="row">
+          <label data-t="des_img">QR или мини-картинка справа/снизу:</label>
+          <input type="file" id="desFile" accept="image/*" style="max-width:210px">
+          <button class="sm" id="bDesClr" data-t="clear_img">Убрать</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <label data-t="sl_name">название</label>
+        <input type="text" id="slTitle" maxlength="31" style="width:12em" data-ph="ph_title" placeholder="например: Монэ 1872">
+        <label data-t="to_slot">слот</label><select id="slot"></select>
+      </div>
+      <div class="row">
+        <button class="pri nc" id="bUpShow" disabled data-t="up_show">Загрузить и показать</button>
+        <button class="nc" id="bUp" disabled data-t="up_only">Только в память</button>
+        <button class="nc" id="bUpStop" disabled data-t="abort">Прервать</button>
+      </div>
+      <progress id="prog" max="100" value="0"></progress>
+      <div class="row"><small id="upinfo"></small></div>
+    </div>
+
+    <div class="pvbox">
+      <canvas id="prev" width="400" height="300"></canvas>
+      <label><input type="checkbox" id="epaperSim" checked> <span data-t="epaper_sim">вид как на бумаге</span></label>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="ssCard">
+  <h2 data-t="ss_h">Слайд-шоу</h2>
+  <div class="row">
+    <label><input type="checkbox" id="ssOn" class="nc"> <span data-t="ss_auto">менять слайды автоматически</span></label>
+    <label data-t="every">каждые</label><input type="number" id="ssEvery" class="nc" min="1" max="10080" value="60" style="width:4.5em">
+    <select id="ssUnit" class="nc">
+      <option value="1" data-t="u_min">минут</option>
+      <option value="60" data-t="u_hr">часов</option>
+      <option value="1440" data-t="u_day">суток</option>
+    </select>
+    <label data-t="order">порядок</label>
+    <select id="ssOrder" class="nc"><option value="0" data-t="ord_seq">по кругу</option><option value="1" data-t="ord_rnd">случайный</option></select>
+  </div>
+  <div class="row"><label data-t="ss_slides">слайды в показе:</label></div>
+  <div class="row" id="ssMask"></div>
+  <div class="row">
+    <label data-t="clean_ev">чистка экрана каждые</label>
+    <input type="number" id="ssClean" class="nc" min="0" max="250" value="0" style="width:4.2em">
+    <label data-t="clean_sl">слайдов (0 = выкл)</label>
+    <select id="ssCleanMode" class="nc"><option value="1" data-t="cl_w">белый</option><option value="2" data-t="cl_bw">чёрный, затем белый</option></select>
+  </div>
+  <div class="row">
+    <button class="pri nc" id="bSsSet" disabled data-t="save">Применить</button>
+    <button class="nc" id="bSsNext" disabled data-t="ss_next">Следующий слайд сейчас</button>
+  </div>
+  <div class="row"><small data-t="ss_hint">Работает от батареи без телефона. Касание NFC или магнит перелистывают слайд вручную. Одинаковый слайд повторно не перерисовывается.</small></div>
+</div>
+
+<div class="card">
+  <h2 data-t="cfg_h">Настройки метки</h2>
+  <div class="row">
+    <label>Bluetooth: OD-</label><input type="text" id="mName" maxlength="5" style="width:6em">
+    <button class="nc sm" id="bName" disabled data-t="set_name">Задать имя</button>
+  </div>
+  <div class="row">
+    <label data-t="led_lbl">светодиод</label>
+    <select id="mLed" class="nc">
+      <option value="2" data-t="led_all">Все индикации</option>
+      <option value="1" data-t="led_err">Только ошибки и старт</option>
+      <option value="0" data-t="led_off">Выключен (тихий режим галереи)</option>
+    </select>
+  </div>
+  <div class="row"><label><input type="checkbox" id="mSplash" class="nc" checked> <span data-t="splash_lbl">показывать заставку с именем при включении питания</span></label></div>
+  <div class="row"><label><input type="checkbox" id="mTapWake" class="nc" checked> <span data-t="tap_lbl">переключать слайд и будить Bluetooth от NFC и магнита</span></label></div>
+  <div class="row"><label><input type="checkbox" id="mNfcAuto" class="nc" checked> <span data-t="ndef_lbl">автоматически записывать статус метки в NFC (снимите для своей ссылки/визитки)</span></label></div>
+  <div class="row">
+    <label data-t="wt_lbl">окно Bluetooth после касания, с</label><input type="number" id="mTap" class="nc" min="10" max="250" value="60" style="width:4.5em">
+    <label data-t="wb_lbl">после старта, с</label><input type="number" id="mBoot" class="nc" min="10" max="250" value="120" style="width:4.5em">
+  </div>
+  <div class="row">
+    <button class="pri nc" id="bSysSave" disabled data-t="save_cfg">Сохранить настройки</button>
+  </div>
+</div>
+
+<details class="card" id="demoCard">
+  <summary data-t="demo_h">Демо-тур по экрану</summary>
+  <div class="warnbox" data-t="demo_warn">При запуске Bluetooth отключится на всё время тура. Подключитесь снова вручную, когда метка закончит.</div>
+  <div class="row">
+    <label><input type="checkbox" id="demoSplash" checked> <span data-t="d_splash">заставка</span></label>
+    <label><input type="checkbox" id="demoTestcard" checked> <span data-t="d_test">тест-таблица</span></label>
+    <label><input type="checkbox" id="demoPatternC"> <span data-t="d_grid">сетка</span></label>
+    <label><input type="checkbox" id="demoSpiral"> <span data-t="d_spiral">спираль</span></label>
+    <label><input type="checkbox" id="demoSlide"> <span data-t="d_slide">слайд</span></label>
+    <label><input type="checkbox" id="demoHwInfo" checked> <span data-t="d_hw">о железе</span></label>
+    <label><input type="checkbox" id="demoRipples"> <span data-t="d_rip">круги</span></label>
+  </div>
+  <div class="row">
+    <label data-t="to_slot">слот</label><select id="demoSlot" class="nc" disabled></select>
+    <button class="nc" id="bDemo" disabled data-t="demo_go">Запустить демо</button>
+    <small id="demoTime"></small>
+  </div>
+</details>
+
+<details class="card" id="otaCard">
+  <summary data-t="ota_h">Обновление прошивки (OTA)</summary>
+  <div class="row"><small id="otaNow"></small></div>
+  <div class="row"><small id="otaTr"></small></div>
+  <div class="row"><input type="file" id="fwFile" accept=".bin" class="nc" disabled></div>
+  <div class="row"><small id="otaFile" data-t="ota_file">Выберите файл прошивки (n420_*.bin, до 124 КБ).</small></div>
+  <div class="row"><button class="nc" id="bFwUp" disabled data-t="ota_up">Загрузить в метку</button><button class="nc pri" id="bFwGo" disabled data-t="ota_go">Переключиться на новую</button></div>
+  <progress id="otaProg" max="100" value="0"></progress>
+</details>
+
+<details class="card">
+  <summary data-t="dev_h">Для разработчиков и журнал</summary>
+  <div class="row">
+    <label data-t="orient">ориентация панели</label>
+    <select id="oMode" class="nc">
+      <option value="0" data-t="om0">обычная</option>
+      <option value="2" data-t="om2">зеркало по горизонтали</option>
+      <option value="1" data-t="om1">строки наоборот (несжатые)</option>
+      <option value="3" data-t="om3">оба</option>
+    </select>
+    <button class="nc sm" id="bOdSet" disabled data-t="save">Применить</button>
+    <label data-t="wmode_lbl">запись BLE</label>
+    <select id="wmode">
+      <option value="r" data-t="wm_r">с подтверждением</option>
+      <option value="nr" data-t="wm_nr">без подтверждения</option>
+    </select>
+  </div>
+  <div class="row">
+    <button class="nc sm" data-c="02" data-t="dev_st">Статус (02)</button>
+    <button class="nc sm" id="bReboot" data-t="dev_reb">Перезагрузка (4F A5)</button>
+    <button class="nc sm" data-c="20">NFC scan (20)</button>
+    <button class="nc sm" data-c="26">NFC reg (26)</button>
+    <button class="nc sm" data-c="27">NFC/Reed 20s (27)</button>
+    <button class="nc sm" data-c="2c 00 00 80">NFC mem (2C)</button>
+    <button class="nc sm" data-c="2d">NFC write (2D)</button>
+    <button class="nc sm" data-c="46 00">Test -> 0 (46 00)</button>
+  </div>
+  <div class="row">
+    <input type="text" id="raw" placeholder="47 00" class="nc" disabled>
+    <button class="nc sm" id="bRaw" disabled data-t="send">Отправить</button>
+  </div>
+  <div id="log"></div>
+  <div class="row" style="margin-top:6px">
+    <button class="sm" id="bClear" data-t="clear">Очистить</button>
+    <button class="sm" id="bCopy" data-t="copy">Копировать</button>
+    <button class="sm" id="bSave" data-t="save_file">Сохранить в файл</button>
+  </div>
+</details>
+</main>
+<script>
+const EN = {
+  app_title: "badge420 — 4.20″ e-paper console",
+  install: "Install",
+  connect: "Connect",
+  disconnect: "Disconnect",
+  reconnect: "Reconnect",
+  blink: "Blink LED",
+  conn_hint: "Tap the tag with a phone (NFC) or magnet to wake Bluetooth, then click Connect (Chrome/Edge).",
+  show_all: "show all BLE devices",
+  empty_hint: "No slides on the tag yet. Pick an image or build a badge below and click Upload & Show.",
+  ok: "Got it",
+  slots_h: "Slides on tag",
+  refresh: "Refresh",
+  th_slide: "Slide",
+  th_size: "Size",
+  th_act: "",
+  list_wait: "list not loaded yet",
+  erase_all: "Erase all slots",
+  new_h: "New slide",
+  tab_photo: "Picture (photo / art)",
+  tab_design: "Designer (badge / gallery label)",
+  layout: "layout",
+  lay_land: "Landscape (400×300)",
+  lay_port: "Portrait (300×400)",
+  flip180: "rotate 180°",
+  fit: "fit",
+  fit_cover: "fill (crop)",
+  fit_contain: "whole (white margins)",
+  fit_stretch: "stretch",
+  rot: "rotate",
+  zoom: "zoom",
+  reset: "reset",
+  pan_hint: "Drag preview to pan; mouse wheel zooms.",
+  pal_lbl: "colours",
+  pal_bwry: "4 colours (photo & art)",
+  pal_bwr: "B/W + Red",
+  pal_bwy: "B/W + Yellow",
+  pal_bw: "B/W only (text, QR)",
+  dith: "dither",
+  dith_fs: "Floyd–Steinberg (photos)",
+  dith_atk: "Atkinson (text, line art)",
+  dith_bay: "Ordered",
+  dith_none: "None",
+  bri: "brightness",
+  con: "contrast",
+  theme: "style",
+  th_gallery: "Gallery placard (white paper, red rule)",
+  th_badge: "Badge (dark header, yellow accent)",
+  th_alert: "Status card (yellow tint)",
+  th_dark: "Dark (inverted)",
+  ph_h1: "Title (name or artist)",
+  ph_h2: "Subtitle (role or year, medium)",
+  ph_body: "Body text (line breaks preserved)",
+  ph_foot: "Footer (room, status, contact)",
+  des_img: "Optional QR or image:",
+  clear_img: "Remove",
+  sl_name: "title",
+  ph_title: "e.g. Monet 1872",
+  to_slot: "slot",
+  up_show: "Upload & Show",
+  up_only: "Save to slot",
+  abort: "Abort",
+  epaper_sim: "realistic paper view",
+  ss_h: "Slideshow",
+  ss_auto: "change slides automatically",
+  every: "every",
+  u_min: "minutes",
+  u_hr: "hours",
+  u_day: "days",
+  order: "order",
+  ord_seq: "in order",
+  ord_rnd: "random",
+  ss_slides: "slides in rotation:",
+  clean_ev: "clean panel every",
+  clean_sl: "slides (0 = off)",
+  cl_w: "white",
+  cl_bw: "black then white",
+  save: "Apply",
+  ss_next: "Next slide now",
+  ss_hint: "Runs unattended on battery. NFC tap or magnet steps manually. Unchanged slide is not redrawn.",
+  cfg_h: "Tag settings",
+  set_name: "Set name",
+  led_lbl: "LED indicator",
+  led_all: "All indications",
+  led_err: "Errors and boot only",
+  led_off: "Off (quiet gallery mode)",
+  splash_lbl: "show boot splash with tag name on power-up",
+  tap_lbl: "advance slide & wake Bluetooth on NFC / magnet",
+  ndef_lbl: "auto-write tag status to NFC (uncheck to keep custom URL / vCard)",
+  wt_lbl: "Bluetooth window after tap, s",
+  wb_lbl: "after power-up, s",
+  save_cfg: "Save settings",
+  demo_h: "Demo tour",
+  demo_warn: "Bluetooth disconnects during the tour. Reconnect manually once finished.",
+  d_splash: "splash",
+  d_test: "test card",
+  d_grid: "grid",
+  d_spiral: "spiral",
+  d_slide: "slide",
+  d_hw: "hardware info",
+  d_rip: "ripples",
+  demo_go: "Start demo",
+  ota_h: "Firmware update (OTA)",
+  ota_file: "Select firmware binary (n420_*.bin, up to 124 KB).",
+  ota_up: "Upload firmware",
+  ota_go: "Switch to new firmware",
+  dev_h: "Developer tools & log",
+  orient: "panel orientation",
+  om0: "normal",
+  om2: "mirror horizontally",
+  om1: "reverse lines (raw only)",
+  om3: "both",
+  wmode_lbl: "BLE write",
+  wm_r: "with response",
+  wm_nr: "without response",
+  dev_st: "Status (02)",
+  dev_reb: "Reboot (4F A5)",
+  send: "Send",
+  clear: "Clear",
+  copy: "Copy",
+  save_file: "Save log",
+
+  st_off: "not connected",
+  st_ing: "connecting…",
+  st_on: "connected: {0}",
+  err_noble: "Web Bluetooth is not available in this browser",
+  err_hex_even: "even number of hex digits required",
+  err_hex_len: "max 20 bytes",
+  err_conn: "not connected",
+  err_send: "send failed: ",
+  err_img: "could not load image",
+  no_slots: "no slides stored",
+  used_slot: " (replace)",
+  slots_sum: "{0} of {1} slides · ~{2}% free (~{3} more pictures)",
+  btn_show: "Show",
+  btn_del: "Delete",
+  on_screen: "On screen",
+  del_confirm: "Erase all slides on the tag?",
+  draw_cnt: "Drawing slide {0}: {1} s / ~20 s…",
+  draw_ok: "Displayed.",
+  draw_fail: "Draw failed.",
+  up_prep: "Preparing flash…",
+  up_prog: "{0} / {1} KB ({2} KB/s)",
+  up_done: "Saved in {0} s.",
+  up_fail: "Upload failed: ",
+  up_ready_est: "Ready: {0} KB ({1} slots left).",
+  aborted: "aborted",
+  no_ans: "no response from tag",
+  bad_ack: "bad ack: ",
+  ss_none: "Select at least one slide.",
+  ss_fast: "Interval under 5 minutes drains battery quickly. Continue?",
+  name_bad: "Name: 1–5 Latin letters or digits (empty resets to default).",
+  demo_est: "~{0} min {1} s",
+  demo_conf: "Start demo tour ({0})? Bluetooth will drop until finished.",
+  ota_cur: "Running: {0} (image {1}).",
+  ota_none: "Connect to check current firmware.",
+  ota_t1: "New firmware on trial (confirms 5 s after boot).",
+  ota_t2: "Last update rolled back after {0} failed boots.",
+  ota_t3: "Rollback failed: programmer required.",
+  ota_sz: "size outside 16..124 KB",
+  ota_hdr: "missing KNLT header",
+  ota_len: "header length mismatch",
+  ota_ver: "not a badge420 image",
+  ota_okf: "File {0}: {1} B, CRC {2}.",
+  ota_badf: "Invalid file: ",
+  ota_staged: "Uploaded in {0} s: {1}. Ready to switch.",
+  ota_sw: "Switch to {0}? Tag will restart.",
+  idle_tmr: " · auto-sleep in {0}",
+  win_tmr: " · wake window ~{0} s",
+  re_fail: "Could not reconnect: wake tag with NFC/magnet and click Reconnect.",
+  re_try: "reconnecting…",
+  lost: "[disconnected]",
+  copied: "log copied",
+  bat: "Battery {0} V ({1})",
+  temp: "Panel {0} °C"
+};
+const RU = {
+  st_off: "не подключено",
+  st_ing: "подключение…",
+  st_on: "подключено: {0}",
+  err_noble: "Web Bluetooth недоступен в этом браузере",
+  err_hex_even: "нужно чётное число hex-цифр",
+  err_hex_len: "не больше 20 байт",
+  err_conn: "нет соединения",
+  err_send: "ошибка отправки: ",
+  err_img: "не удалось прочитать картинку",
+  no_slots: "нет слайдов",
+  used_slot: " (заменить)",
+  slots_sum: "слайдов: {0} из {1} · свободно ~{2}% (~ещё {3} картинок)",
+  btn_show: "Показать",
+  btn_del: "Удалить",
+  on_screen: "На экране",
+  del_confirm: "Стереть все слайды с метки?",
+  draw_cnt: "Рисуется слайд {0}: прошло {1} с из ~20 с…",
+  draw_ok: "Показано на экране.",
+  draw_fail: "Ошибка отрисовки.",
+  up_prep: "Подготовка памяти…",
+  up_prog: "{0} из {1} КБ ({2} КБ/с)",
+  up_done: "Загружено за {0} с.",
+  up_fail: "Ошибка загрузки: ",
+  up_ready_est: "К загрузке: {0} КБ.",
+  aborted: "прервано",
+  no_ans: "нет ответа от метки",
+  bad_ack: "неверное подтверждение: ",
+  ss_none: "Отметьте хотя бы один слайд.",
+  ss_fast: "Интервал меньше 5 минут быстро посадит батарейку. Продолжить?",
+  name_bad: "Имя: от 1 до 5 латинских букв/цифр (пусто — сброс).",
+  demo_est: "≈ {0} мин {1} с",
+  demo_conf: "Запустить демо-тур ({0})? Связь отключится до конца показа.",
+  ota_cur: "Прошивка: {0} (образ {1}).",
+  ota_none: "Версия прошивки появится после подключения.",
+  ota_t1: "Новая прошивка на проверке (подтверждается через 5 с после старта).",
+  ota_t2: "Предыдущее обновление откатилось после {0} сбоев запуска.",
+  ota_t3: "Откат не удался: нужен программатор.",
+  ota_sz: "размер вне 16..124 КБ",
+  ota_hdr: "нет заголовка KNLT",
+  ota_len: "неверная длина в заголовке",
+  ota_ver: "это не прошивка для badge420",
+  ota_okf: "Файл {0}: {1} Б, CRC {2}.",
+  ota_badf: "Неподходящий файл: ",
+  ota_staged: "Загружено за {0} с: {1}. Можно переключаться.",
+  ota_sw: "Переключиться на {0}? Метка перезагрузится.",
+  idle_tmr: " · автоотключение через {0}",
+  win_tmr: " · окно связи ещё ~{0} с",
+  re_fail: "Метка уснула. Коснитесь NFC/магнитом и нажмите «Подключиться снова».",
+  re_try: "подключаюсь снова…",
+  lost: "[связь потеряна]",
+  copied: "журнал скопирован",
+  bat: "Батарея {0} В ({1})",
+  temp: "Экран {0} °C"
+};
+
+let lang = "ru";
+try{ lang = localStorage.getItem("lang420") || ((navigator.language || "").slice(0, 2) === "ru" || (navigator.language || "").slice(0, 2) === "be" ? "ru" : "en"); }catch(e){}
+const ruDefaults = new Map();
+document.querySelectorAll("[data-t]").forEach(el => ruDefaults.set(el, el.textContent));
+const ruPh = new Map();
+document.querySelectorAll("[data-ph]").forEach(el => ruPh.set(el, el.placeholder));
+function T(k, ...a){
+  let s = (lang === "en" ? EN[k] : (RU[k] || EN[k])) || k;
+  a.forEach((v, i) => { s = s.split("{" + i + "}").join(String(v)); });
+  return s;
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  $("bLang").textContent = lang === "en" ? "RU" : "EN";
+  ruDefaults.forEach((orig, el) => { el.textContent = lang === "en" ? (EN[el.dataset.t] || orig) : orig; });
+  ruPh.forEach((orig, el) => { el.placeholder = lang === "en" ? (EN[el.dataset.ph] || orig) : orig; });
+}
+
+/* ---------- LZ + BWRY Lab Dithering ---------- */
+const LZ_WIN = 2048, W = 400, H = 300, LB = 100, FRAME_LEN = 30000, N_SLOTS = 32, DEF_SECT = 180;
+const PAL_SCR = [[255,255,255],[0,0,0],[200,30,30],[235,200,20]];
+const PAL_INK = [[238,235,226],[26,26,29],[168,36,32],[220,184,32]];
+const OD = [1, 0, 3, 2];
+const PANEL_PAL = [[0,0,0],[255,255,255],[235,200,20],[200,30,30]];
+const BAYER8 = [0,32,8,40,2,34,10,42, 48,16,56,24,50,18,58,26, 12,44,4,36,14,46,6,38, 60,28,52,20,62,30,54,22,
+                3,35,11,43,1,33,9,41, 51,19,59,27,49,17,57,25, 15,47,7,39,13,45,5,37, 63,31,55,23,61,29,53,21];
+
+const SRGB_LIN = new Float32Array(256);
+for (let i = 0; i < 256; i++){ const s = i / 255; SRGB_LIN[i] = s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }
+function rgb2lab(r, g, b){
+  const lr = SRGB_LIN[r < 0 ? 0 : r > 255 ? 255 : r | 0];
+  const lg = SRGB_LIN[g < 0 ? 0 : g > 255 ? 255 : g | 0];
+  const lb = SRGB_LIN[b < 0 ? 0 : b > 255 ? 255 : b | 0];
+  const x = (0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb) / 0.95047;
+  const y = (0.2126729 * lr + 0.7151522 * lg + 0.0721750 * lb);
+  const z = (0.0193339 * lr + 0.1191920 * lg + 0.9503041 * lb) / 1.08883;
+  const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+  const fx = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+const PAL_LAB = PAL_SCR.map(c => rgb2lab(c[0], c[1], c[2]));
+function activeChoices(mode){ return mode === "bw" ? [0,1] : mode === "bwr" ? [0,1,2] : mode === "bwy" ? [0,1,3] : [0,1,2,3]; }
+function nearest(r, g, b, choices){
+  const [L, A, B] = rgb2lab(r, g, b);
+  let bi = choices[0], bd = 1e18;
+  for (let i = 0; i < choices.length; i++){
+    const c = choices[i], p = PAL_LAB[c];
+    const dl = L - p[0], da = A - p[1], db = B - p[2];
+    const d = dl * dl + da * da + db * db;
+    if (d < bd){ bd = d; bi = c; }
+  }
+  return bi;
+}
+
+function lzEncode(src, depth){
+  depth = depth || 48;
+  const n = src.length, HB = 14;
+  const head = new Int32Array(1 << HB).fill(-1), prev = new Int32Array(n).fill(-1);
+  let out = new Uint8Array(n + (n >> 7) + 64), o = 0;
+  const h4 = i => (Math.imul((src[i] | (src[i+1] << 8) | (src[i+2] << 16) | (src[i+3] << 24)), 2654435761) >>> (32 - HB));
+  const insert = i => { if (i + 4 <= n){ const h = h4(i); prev[i] = head[h]; head[h] = i; } };
+  function best(i){
+    let bl = 0, bo = 0;
+    if (i + 4 > n) return [0, 0];
+    let p = head[h4(i)], d = depth;
+    const lim = n - i;
+    while (p >= 0 && d-- > 0){
+      const off = i - p;
+      if (off > LZ_WIN) break;
+      if (src[p] === src[i] && src[p + bl] === src[i + bl]){
+        let l = 0;
+        while (l < lim && src[p + l] === src[i + l]) l++;
+        if (l > bl){ bl = l; bo = off; if (l === lim) break; }
+      }
+      p = prev[p];
+    }
+    return bl >= 4 ? [bl, bo] : [0, 0];
+  }
+  function put(b){ if (o >= out.length){ const t = new Uint8Array(out.length * 2); t.set(out); out = t; } out[o++] = b; }
+  function ext(v){ while (v >= 255){ put(255); v -= 255; } put(v); }
+  function seq(ls, le, ml, off){
+    const ll = le - ls;
+    put((Math.min(ll, 15) << 4) | (ml ? Math.min(ml - 4, 15) : 0));
+    if (ll >= 15) ext(ll - 15);
+    for (let k = ls; k < le; k++) put(src[k]);
+    if (ml){ put(off & 255); put(off >> 8); if (ml - 4 >= 15) ext(ml - 4 - 15); }
+  }
+  let i = 0, anchor = 0;
+  while (i < n){
+    let [l, off] = best(i);
+    if (l){
+      if (i + 1 < n){ insert(i); const [l2] = best(i + 1); if (l2 > l + 1){ i++; continue; } } else insert(i);
+      seq(anchor, i, l, off);
+      for (let k = 1; k < l; k++) insert(i + k);
+      i += l; anchor = i;
+    } else { insert(i); i++; }
+  }
+  if (anchor < n) seq(anchor, n, 0, 0);
+  return out.slice(0, o);
+}
+function lzDecode(st, outLen){
+  const out = new Uint8Array(outLen);
+  let i = 0, o = 0;
+  while (i < st.length){
+    const t = st[i++]; let ll = t >> 4, ml = t & 15;
+    if (ll === 15){ let x; do { x = st[i++]; ll += x; } while (x === 255); }
+    for (let k = 0; k < ll; k++){ if (o >= outLen) throw new Error("overflow"); out[o++] = st[i++]; }
+    if (i >= st.length) break;
+    const off = st[i] | (st[i + 1] << 8); i += 2;
+    if (off === 0 || off > LZ_WIN || off > o) throw new Error("bad offset");
+    if (ml === 15){ let x; do { x = st[i++]; ml += x; } while (x === 255); }
+    ml += 4;
+    for (let k = 0; k < ml; k++){ if (o >= outLen) throw new Error("overflow"); out[o] = out[o - off]; o++; }
+  }
+  if (o !== outLen) throw new Error("short " + o);
+  return out;
+}
+function xorLines(f, lb){ const o = new Uint8Array(f.length); for (let i = 0; i < f.length; i++) o[i] = f[i] ^ (i >= lb ? f[i - lb] : 0); return o; }
+function unxorLines(f, lb){ const o = new Uint8Array(f.length); for (let i = 0; i < f.length; i++) o[i] = f[i] ^ (i >= lb ? o[i - lb] : 0); return o; }
+function packFrame(fr){
+  let best = { fmt: 0, data: fr };
+  for (const fmt of [1, 2]){
+    const s = lzEncode(fmt === 2 ? xorLines(fr, LB) : fr);
+    if (s.length < best.data.length){
+      const back = lzDecode(s, fr.length), ok = (fmt === 2 ? unxorLines(back, LB) : back).every((v, k) => v === fr[k]);
+      if (ok) best = { fmt, data: s };
+    }
+  }
+  return best;
+}
+function crc32(d){
+  let t = crc32.t;
+  if (!t){ t = crc32.t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < d.length; i++) c = t[(c ^ d[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function prepare(rgba, bri, con, pw, ph){
+  const f = new Float32Array(pw * ph * 3);
+  const c = con * 2.55, k = (259 * (c + 255)) / (255 * (259 - c)), b = bri * 2.55;
+  for (let i = 0, j = 0; i < pw * ph; i++, j += 3){
+    for (let ch = 0; ch < 3; ch++){
+      const v = rgba[i * 4 + ch], a = rgba[i * 4 + 3] / 255;
+      const m = v * a + 255 * (1 - a);
+      f[j + ch] = Math.max(0, Math.min(255, k * (m - 128) + 128 + b));
+    }
+  }
+  return f;
+}
+function quantize(f, mode, palMode, pw, ph){
+  const choices = activeChoices(palMode);
+  const idx = new Uint8Array(pw * ph);
+  if (mode === "none"){ for (let p = 0; p < pw * ph; p++) idx[p] = nearest(f[p*3], f[p*3+1], f[p*3+2], choices); return idx; }
+  if (mode === "bay"){
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++){
+      const p = y * pw + x, t = (BAYER8[(y & 7) * 8 + (x & 7)] + 0.5) / 64 - 0.5, s = 96 * t;
+      idx[p] = nearest(f[p*3] + s, f[p*3+1] + s, f[p*3+2] + s, choices);
+    }
+    return idx;
+  }
+  const w = new Float32Array(f), fs = mode === "fs";
+  const push = (x, y, er, eg, eb, k) => { if (x < 0 || x >= pw || y >= ph) return; const q = (y * pw + x) * 3; w[q] += er * k; w[q+1] += eg * k; w[q+2] += eb * k; };
+  for (let y = 0; y < ph; y++){
+    const ltr = !fs || (y & 1) === 0, dx = ltr ? 1 : -1;
+    for (let kx = 0; kx < pw; kx++){
+      const x = ltr ? kx : pw - 1 - kx, p = y * pw + x;
+      const r = w[p*3], g = w[p*3+1], b = w[p*3+2];
+      const c = nearest(r, g, b, choices);
+      idx[p] = c;
+      const cl = v => Math.max(-96, Math.min(96, v));
+      const er = cl(r - PAL_SCR[c][0]), eg = cl(g - PAL_SCR[c][1]), eb = cl(b - PAL_SCR[c][2]);
+      if (fs){
+        push(x + dx, y, er, eg, eb, 7/16); push(x - dx, y + 1, er, eg, eb, 3/16); push(x, y + 1, er, eg, eb, 5/16); push(x + dx, y + 1, er, eg, eb, 1/16);
+      } else {
+        push(x + 1, y, er, eg, eb, 1/8); push(x + 2, y, er, eg, eb, 1/8);
+        push(x - 1, y + 1, er, eg, eb, 1/8); push(x, y + 1, er, eg, eb, 1/8); push(x + 1, y + 1, er, eg, eb, 1/8); push(x, y + 2, er, eg, eb, 1/8);
+      }
+    }
+  }
+  return idx;
+}
+function mapPanelIdx(idx, pw, ph, portrait, flip180){
+  const out = new Uint8Array(W * H);
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++){
+    const lx = flip180 ? W - 1 - px : px;
+    const ly = flip180 ? H - 1 - py : py;
+    let sx = lx, sy = ly;
+    if (portrait){ sx = H - 1 - ly; sy = lx; }
+    out[py * W + px] = idx[sy * pw + sx];
+  }
+  return out;
+}
+function toFrame(panelIdx){
+  const out = new Uint8Array(FRAME_LEN);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) out[y * LB + (x >> 2)] |= OD[panelIdx[y * W + x]] << (6 - 2 * (x & 3));
+  return out;
+}
+function makeThumb32x24(panelIdx){
+  const out = new Uint8Array(192);
+  for (let ty = 0; ty < 24; ty++) for (let tx = 0; tx < 32; tx++){
+    const sx = Math.min(W - 1, Math.floor((tx + 0.5) * W / 32));
+    const sy = Math.min(H - 1, Math.floor((ty + 0.5) * H / 24));
+    out[ty * 8 + (tx >> 2)] |= OD[panelIdx[sy * W + sx]] << (6 - 2 * (tx & 3));
+  }
+  return out;
+}
+function thumbDataUrlFromBytes(bytes){
+  const c = document.createElement("canvas"); c.width = 32; c.height = 24;
+  const g = c.getContext("2d"), im = g.createImageData(32, 24);
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 32; x++){
+    const p = (bytes[y * 8 + (x >> 2)] >> (6 - 2 * (x & 3))) & 3;
+    const rgb = PANEL_PAL[p], o = (y * 32 + x) * 4;
+    im.data[o] = rgb[0]; im.data[o+1] = rgb[1]; im.data[o+2] = rgb[2]; im.data[o+3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const c2 = document.createElement("canvas"); c2.width = 80; c2.height = 60;
+  const g2 = c2.getContext("2d"); g2.imageSmoothingEnabled = false; g2.drawImage(c, 0, 0, 80, 60);
+  return c2.toDataURL("image/png");
+}
+
+/* ---------- State & BLE ---------- */
+const SVC = 0x2446, CHR = 0x2446;
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+const tdUtf8 = new TextDecoder("utf-8", {fatal: false});
+let dev = null, chr = null, rxBytes = [], plain = "";
+let otaImg = null, otaStaged = null, curImg = null, curTr = null, curTn = 0;
+let fwVer = "", batMv = 0, panTemp = null, ssLast = -1, lastSum = null;
+let frame = null, packed = null, thumbBytes = null, upAbort = false, upBusy = false;
+let slots = [], slotTmp = [], odMode = 0, emptyDismissed = false;
+let thumbQueue = [], thumbBusy = false, thumbSlot = -1, thumbBuf = null;
+const upq = []; let upw = null;
+
+function ts(){ const d = new Date(); return d.toTimeString().slice(0, 8) + "." + String(d.getMilliseconds()).padStart(3, "0"); }
+function add(text, cls){
+  const line = ts() + "  " + text;
+  plain += line + "\n";
+  const s = document.createElement("div");
+  if (cls) s.className = cls;
+  s.textContent = line;
+  const stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 30;
+  logEl.appendChild(s);
+  if (stick) logEl.scrollTop = logEl.scrollHeight;
+}
+const connected = () => !!(chr && dev && dev.gatt && dev.gatt.connected);
+let stKey = "st_off", stArg = "";
+function setState(on, key, arg){
+  stKey = key; stArg = arg || "";
+  $("st").textContent = T(stKey, stArg);
+  $("bConn").disabled = on;
+  $("bDisc").disabled = !on;
+  $("bRe").hidden = on || !dev;
+  $("bRe").disabled = on || !dev;
+  document.querySelectorAll(".nc,[data-c]").forEach(b => b.disabled = !on);
+  refreshUp();
+  renderHealth();
+  renderOta();
+  renderDemo();
+}
+
+function renderHealth(){
+  const box = $("health");
+  if (!connected()){ box.hidden = true; $("emptyHint").hidden = true; return; }
+  box.hidden = false; box.textContent = "";
+  const pill = (txt, cls) => { const s = document.createElement("span"); s.className = "pill" + (cls ? " " + cls : ""); s.textContent = txt; box.appendChild(s); };
+  if (dev && dev.name) pill(dev.name, "");
+  if (batMv > 0){
+    const st = batMv < 2500 ? ["CRIT", "bad"] : batMv < 2700 ? ["LOW", "warn"] : ["OK", "ok"];
+    pill(T("bat", (batMv / 1000).toFixed(2), st[0]), st[1]);
+  }
+  if (panTemp !== null) pill(T("temp", panTemp), "");
+  if (fwVer) pill("FW " + fwVer, "");
+}
+
+const hx = a => Array.from(a).map(b => b.toString(16).padStart(2, "0")).join(" ");
+const le32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+function parseHex(s){
+  const t = s.replace(/[^0-9a-fA-F]/g, "");
+  if (!t.length || t.length % 2) throw new Error(T("err_hex_even"));
+  const out = [];
+  for (let i = 0; i < t.length; i += 2) out.push(parseInt(t.substr(i, 2), 16));
+  if (out.length > 20) throw new Error(T("err_hex_len"));
+  return Uint8Array.from(out);
+}
+function utf8Trunc(str, maxBytes){
+  const enc = new TextEncoder();
+  let s = str;
+  while (enc.encode(s).length > maxBytes) s = s.slice(0, -1);
+  return enc.encode(s);
+}
+
+function flushRxLine(){
+  if (!rxBytes.length) return;
+  const t = tdUtf8.decode(Uint8Array.from(rxBytes));
+  rxBytes.length = 0;
+  add(t);
+  lineHook(t);
+}
+function onNotify(ev){
+  const v = ev.target.value;
+  const bytes = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+  for (const b of bytes){
+    if (b === 10) flushRxLine();
+    else if (b !== 13) rxBytes.push(b);
+  }
+}
+
+let reWanted = 0, demoPending = false, winEnd = 0, idleEnd = 0, curWt = 60, idleT = 0;
+const waitMs = ms => new Promise(r => setTimeout(r, ms));
+async function connect(){
+  if (!navigator.bluetooth){ add(T("err_noble"), "sys"); return; }
+  try{
+    const all = $("showAll").checked;
+    dev = await navigator.bluetooth.requestDevice(all ? {acceptAllDevices: true, optionalServices: [SVC]} : {filters: [{namePrefix: "OD"}], optionalServices: [SVC]});
+    dev.addEventListener("gattserverdisconnected", () => {
+      flushRxLine();
+      add(T("lost"), "sys");
+      thumbBusy = false; thumbQueue.length = 0;
+      setState(false, "st_off");
+      if (demoPending){ demoPending = false; winEnd = 0; }
+      else winEnd = Date.now() + curWt * 1000;
+      if (reWanted){ reWanted = 0; winEnd = 0; autoRe(); }
+    });
+    await link();
+  }catch(e){
+    add(e.message, "sys");
+    setState(false, "st_off");
+  }
+}
+async function reconnect(){
+  if (!dev || connected()) return;
+  try{ await link(); }
+  catch(e){ add(T("re_fail"), "sys"); setState(false, "st_off"); }
+}
+async function autoRe(){
+  for (let i = 0; i < 4; i++){
+    await waitMs(3000);
+    if (connected()) return;
+    add(T("re_try"), "sys");
+    try{ await link(); return; }catch(e){}
+  }
+  add(T("re_fail"), "sys");
+  setState(false, "st_off");
+}
+async function link(){
+  setState(false, "st_ing");
+  fwVer = ""; batMv = 0; panTemp = null;
+  const srv = await dev.gatt.connect();
+  const svc = await srv.getPrimaryService(SVC);
+  chr = await svc.getCharacteristic(CHR);
+  chr.addEventListener("characteristicvaluechanged", onNotify);
+  await chr.startNotifications();
+  setState(true, "st_on", dev.name);
+  send("02").catch(() => {});
+  setTimeout(() => { if (connected()) send("4F 03").catch(() => {}); }, 350);
+  setTimeout(() => { if (connected()) send("40").catch(() => {}); }, 700);
+  setTimeout(() => { if (connected()) send("4B").catch(() => {}); }, 1200);
+  setTimeout(() => { if (connected()) send("4D").catch(() => {}); }, 1550);
+  winEnd = 0; idleKick();
+}
+function idleKick(){
+  clearTimeout(idleT); idleEnd = Date.now() + 5 * 60 * 1000;
+  idleT = setTimeout(() => {
+    if (!connected()) return;
+    if (upBusy){ idleKick(); return; }
+    dev.gatt.disconnect();
+  }, 5 * 60 * 1000);
+}
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, idleKick, true));
+
+async function send(s, strict){
+  idleKick();
+  if (!chr){ add(T("err_conn"), "sys"); if (strict) throw new Error(T("err_conn")); return; }
+  try{
+    const a = typeof s === "string" ? parseHex(s) : s;
+    add("→ " + hx(a), "tx");
+    if (chr.writeValueWithoutResponse) await chr.writeValueWithoutResponse(a); else await chr.writeValue(a);
+  }catch(e){ add(T("err_send") + e.message, "sys"); if (strict) throw e; }
+}
+
+/* ---------- Line Parser ---------- */
+let refreshOnDrawDone = false;
+function lineHook(t){
+  let m;
+  if ((m = /^STATUS fw (\S+).* v=(\d+)/.exec(t))){ fwVer = m[1]; batMv = +m[2] || batMv; renderHealth(); renderOta(); }
+  if ((m = /^STATE .* wt=(\d+) wb=(\d+) img=(\S)(?: tr=(\d+) tn=(\d+))?/.exec(t))){
+    $("mTap").value = m[1]; $("mBoot").value = m[2]; curWt = +m[1] || 60;
+    curImg = m[3]; curTr = +m[4]; curTn = +m[5]; renderOta();
+  }
+  if ((m = /^SYS .* led=(\d) v=(\d+) .* t=(-?\d+) .* wt=(\d+) wb=(\d+) .* sp=(\d) tw=(\d) na=(\d)/.exec(t))){
+    $("mLed").value = m[1];
+    if (+m[2] > 0) batMv = +m[2];
+    panTemp = +m[3] === -99 ? null : +m[3];
+    $("mTap").value = m[4]; $("mBoot").value = m[5]; curWt = +m[4] || 60;
+    $("mSplash").checked = m[6] === "1";
+    $("mTapWake").checked = m[7] === "1";
+    $("mNfcAuto").checked = m[8] === "1";
+    renderHealth();
+  }
+  if ((m = /^SS (on|off) every=(\d+) mask=([0-9A-Fa-f]+) poll=(\d+) clean=(\d+)\/(\d+) last=(-?\d+) el=(\d+)(?: order=(\d))?/.exec(t))){
+    const ev = +m[2];
+    $("ssOn").checked = m[1] === "on";
+    if (ev >= 1440 && ev % 1440 === 0){ $("ssEvery").value = ev / 1440; $("ssUnit").value = "1440"; }
+    else if (ev >= 60 && ev % 60 === 0){ $("ssEvery").value = ev / 60; $("ssUnit").value = "60"; }
+    else { $("ssEvery").value = ev; $("ssUnit").value = "1"; }
+    ssMaskV = parseInt(m[3], 16) >>> 0; ssPoll = +m[4];
+    $("ssClean").value = m[5]; $("ssCleanMode").value = m[6] === "2" ? "2" : "1";
+    ssLast = +m[7];
+    if (m[9] !== undefined) $("ssOrder").value = m[9];
+    renderSlots(lastSum);
+  }
+  if ((m = /^SS drawing slot (\d+)/.exec(t))) ssLast = +m[1];
+  if ((m = /^n420: (done|FAILED)/.exec(t)) && drawTick){
+    drawEnd(T(/FAILED/.test(t) ? "draw_fail" : "draw_ok"));
+    if (refreshOnDrawDone){ refreshOnDrawDone = false; send("4B"); }
+    else renderSlots(lastSum);
+  }
+  if ((m = /^OTA STAGED (\S+)/.exec(t))){ otaStaged = m[1]; renderOta(); }
+  if (/^OTA (DONE|HALF-DONE)/.test(t)){ otaStaged = null; renderOta(); }
+  if ((m = /^OD mode=(\d+)/.exec(t))){ odMode = +m[1]; $("oMode").value = String(odMode); }
+  if ((m = /^slot (\d+): fmt (\d), (\d+) bytes, (\d+) sectors, crc=([0-9A-F]+)(?: th=(\d))?(?: name="([^"]*)")?/.exec(t))){
+    slotTmp.push({n: +m[1], fmt: +m[2], len: +m[3], sect: +m[4], crc: m[5], th: +(m[6] || 0), name: m[7] || ""});
+  }
+  if ((m = /^slots: (\d+) used, (\d+) of (\d+) sectors free, largest run (\d+), max (\d+) slots/.exec(t))){
+    slots = slotTmp; slotTmp = [];
+    lastSum = {used: +m[1], free: +m[2], total: +m[3], big: +m[4], max: +m[5]};
+    $("emptyHint").hidden = emptyDismissed || slots.length > 0;
+    renderSlots(lastSum);
+    queueMissingThumbs();
+  }
+  if ((m = /^THUMB (\d+) none$/.exec(t))) thumbDone(+m[1], false);
+  if ((m = /^THUMB (\d+) (\d+) ([0-9A-Fa-f]{64})$/.exec(t))) thumbChunk(+m[1], +m[2], m[3]);
+  if (/^(UP |LINK |slot |OTA )/.test(t)){
+    upq.push(t); if (upq.length > 200) upq.shift();
+    if (upw){ const w = upw; upw = null; w(); }
+  }
+}
+
+/* ---------- Thumbnails Cache & Tag Fetch ---------- */
+const crcHex = v => (v >>> 0).toString(16).toUpperCase().padStart(8, "0");
+function saveThumb(slot, crc, bytes){
+  try{
+    const url = thumbDataUrlFromBytes(bytes);
+    localStorage.setItem("thumb420_" + slot, JSON.stringify({crc: crcHex(crc), img: url}));
+  }catch(e){}
+}
+function saveFullThumb(slot, crc){
+  try{
+    const c = document.createElement("canvas"); c.width = 80; c.height = 60;
+    c.getContext("2d").drawImage($("prev"), 0, 0, 80, 60);
+    localStorage.setItem("thumb420_" + slot, JSON.stringify({crc: crcHex(crc), img: c.toDataURL("image/png")}));
+  }catch(e){}
+}
+function getThumb(slot, crc){
+  try{ const o = JSON.parse(localStorage.getItem("thumb420_" + slot) || "null"); return o && o.crc === String(crc).toUpperCase().padStart(8, "0") ? o.img : null; }catch(e){ return null; }
+}
+function queueMissingThumbs(){
+  thumbQueue = slots.filter(s => s.th === 1 && !getThumb(s.n, s.crc)).map(s => s.n);
+  pumpThumbs();
+}
+function pumpThumbs(){
+  if (thumbBusy || upBusy || !connected() || !thumbQueue.length) return;
+  thumbSlot = thumbQueue.shift();
+  thumbBuf = new Uint8Array(192);
+  thumbBusy = true;
+  send(Uint8Array.from([0x51, 0x02, thumbSlot])).catch(() => { thumbBusy = false; });
+}
+function thumbChunk(s, off, hex){
+  if (!thumbBusy || s !== thumbSlot || off + 32 > 192) return;
+  for (let i = 0; i < 32; i++) thumbBuf[off + i] = parseInt(hex.substr(i * 2, 2), 16);
+  if (off + 32 === 192) thumbDone(s, true);
+}
+function thumbDone(s, ok){
+  if (s !== thumbSlot) return;
+  if (ok){
+    const sl = slots.find(x => x.n === s);
+    if (sl) saveThumb(s, parseInt(sl.crc, 16), thumbBuf);
+    renderSlots(lastSum);
+  }
+  thumbBusy = false;
+  setTimeout(pumpThumbs, 40);
+}
+
+/* ---------- Slots & Slideshow UI ---------- */
+let drawT = 0, drawTick = 0;
+function drawEnd(txt){ clearInterval(drawTick); drawTick = 0; $("drawInfo").textContent = txt || ""; }
+function drawCountdown(n){
+  drawEnd(); drawT = Date.now();
+  const upd = () => { const s = Math.round((Date.now() - drawT) / 1000); $("drawInfo").textContent = T("draw_cnt", n, s); if (s > 120) drawEnd(); };
+  upd(); drawTick = setInterval(upd, 1000);
+}
+function renderSlots(sum){
+  renderSsMask();
+  const tb = $("slotRows");
+  tb.textContent = "";
+  if (!slots.length){
+    const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 3;
+    td.innerHTML = "<small>" + T("no_slots") + "</small>";
+  }
+  slots.slice().sort((a, b) => a.n - b.n).forEach(s => {
+    const tr = tb.insertRow();
+    const c0 = tr.insertCell(), row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px";
+    const th = getThumb(s.n, s.crc);
+    if (th){
+      const im = document.createElement("img");
+      im.src = th; im.width = 64; im.height = 48;
+      im.style.cssText = "border:1px solid var(--bd);border-radius:4px;image-rendering:pixelated;flex:0 0 auto";
+      row.appendChild(im);
+    }
+    const meta = document.createElement("div");
+    const title = document.createElement("div");
+    title.style.fontWeight = "500";
+    title.textContent = s.name ? `#${s.n} · ${s.name}` : `#${s.n}`;
+    if (s.n === ssLast){
+      const b = document.createElement("span"); b.className = "tag-on"; b.textContent = T("on_screen");
+      title.appendChild(b);
+    }
+    meta.appendChild(title);
+    row.appendChild(meta);
+    c0.appendChild(row);
+    tr.insertCell().textContent = (s.len / 1024).toFixed(1) + (lang === "en" ? " KB" : " КБ");
+    const td = tr.insertCell();
+    td.style.whiteSpace = "nowrap";
+    const bShow = document.createElement("button"); bShow.className = "sm"; bShow.textContent = T("btn_show");
+    bShow.onclick = async () => { refreshOnDrawDone = true; ssLast = s.n; await send(Uint8Array.from([0x45, s.n])); drawCountdown(s.n); };
+    const bDel = document.createElement("button"); bDel.className = "sm danger"; bDel.textContent = T("btn_del"); bDel.style.marginLeft = "6px";
+    bDel.onclick = async () => { await send(Uint8Array.from([0x41, s.n])); try{ localStorage.removeItem("thumb420_" + s.n); }catch(e){} setTimeout(() => send("40"), 1200); };
+    td.appendChild(bShow); td.appendChild(bDel);
+  });
+  if (sum){
+    const pctFree = Math.round(100 * sum.free / sum.total);
+    const estMore = Math.floor(sum.free / 5);
+    $("free").innerHTML = "<small>" + T("slots_sum", sum.used, sum.max, pctFree, estMore) + "</small>";
+  }
+  fillSlotSelect();
+  fillDemoSlotSelect();
+}
+function fillSlotSelect(){
+  const sel = $("slot"), keep = sel.value;
+  sel.textContent = "";
+  const used = new Set(slots.map(s => s.n));
+  let firstFree = -1;
+  for (let i = 0; i < N_SLOTS; i++){
+    const o = document.createElement("option"); o.value = i;
+    const match = slots.find(s => s.n === i);
+    o.textContent = i + (match ? (match.name ? ` · ${match.name}${T("used_slot")}` : T("used_slot")) : "");
+    sel.appendChild(o);
+    if (firstFree < 0 && !used.has(i)) firstFree = i;
+  }
+  sel.value = sel.dataset.touched && keep !== "" ? keep : String(firstFree < 0 ? 0 : firstFree);
+}
+$("slot").onchange = () => { $("slot").dataset.touched = "1"; };
+fillSlotSelect();
+
+let ssMaskV = 0xFFFFFFFF, ssPoll = 30;
+function renderSsMask(){
+  const el = $("ssMask");
+  el.textContent = "";
+  const used = slots.slice().sort((x, y) => x.n - y.n);
+  if (!used.length){ el.innerHTML = "<small>" + T("no_slots") + "</small>"; return; }
+  for (const sl of used){
+    const l = document.createElement("label"); l.className = "mask-item";
+    const th = getThumb(sl.n, sl.crc);
+    if (th){ const im = document.createElement("img"); im.src = th; im.width = 72; im.height = 54; im.style.cssText = "border:1px solid var(--bd);border-radius:3px;image-rendering:pixelated"; l.appendChild(im); }
+    const w = document.createElement("span"), c = document.createElement("input");
+    c.type = "checkbox"; c.className = "nc"; c.dataset.n = sl.n; c.checked = !!((ssMaskV >>> sl.n) & 1); c.disabled = !connected();
+    c.onchange = () => { ssMaskV = readSsMask(); };
+    w.appendChild(c); w.appendChild(document.createTextNode(" #" + sl.n));
+    l.appendChild(w);
+    if (sl.name){ const sm = document.createElement("small"); sm.textContent = sl.name; l.appendChild(sm); }
+    el.appendChild(l);
+  }
+}
+function readSsMask(){ let v = ssMaskV >>> 0; document.querySelectorAll("#ssMask input").forEach(c => { const bit = (1 << +c.dataset.n) >>> 0; v = (c.checked ? (v | bit) : (v & ~bit)) >>> 0; }); return v; }
+
+/* ---------- Image & Badge/Placard Renderer ---------- */
+let activeTab = "photo", srcImg = null, desImg = null, renderT = 0, panX = 0, panY = 0;
+function schedule(){ clearTimeout(renderT); renderT = setTimeout(render, 50); }
+function setTab(tab){
+  activeTab = tab;
+  $("tabPhoto").className = tab === "photo" ? "pri" : "";
+  $("tabDesign").className = tab === "design" ? "pri" : "";
+  $("panePhoto").hidden = tab !== "photo";
+  $("paneDesign").hidden = tab !== "design";
+  $("prev").style.cursor = tab === "photo" ? "grab" : "default";
+  render();
+}
+$("tabPhoto").onclick = () => setTab("photo");
+$("tabDesign").onclick = () => setTab("design");
+
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  for (const para of String(text).split(/\r?\n/)){
+    const words = para.split(/\s+/);
+    let line = "";
+    for (const w of words){
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line){ out.push(line); line = w; }
+      else line = test;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+function drawDesigner(g, pw, ph){
+  const th = $("desTheme").value;
+  const pal = th === "dark" ? {bg:"#000", fg:"#fff", sub:"#ebc814", acc:"#c81e1e", hd:"#000", hfg:"#fff"}
+    : th === "badge" ? {bg:"#fff", fg:"#000", sub:"#c81e1e", acc:"#ebc814", hd:"#000", hfg:"#fff"}
+    : th === "alert" ? {bg:"#ebc814", fg:"#000", sub:"#c81e1e", acc:"#000", hd:"#000", hfg:"#ebc814"}
+    : {bg:"#fff", fg:"#000", sub:"#444", acc:"#c81e1e", hd:"#fff", hfg:"#000"};
+  g.fillStyle = pal.bg; g.fillRect(0, 0, pw, ph);
+  g.strokeStyle = pal.acc; g.lineWidth = 4; g.strokeRect(6, 6, pw - 12, ph - 12);
+
+  const h1 = $("desH1").value.trim(), h2 = $("desH2").value.trim();
+  const body = $("desBody").value, foot = $("desFoot").value.trim();
+  const hasImg = !!desImg;
+  const imgBox = hasImg ? (pw > ph ? 116 : 108) : 0;
+  let y = 18;
+
+  if (th === "badge" || th === "alert"){
+    const hh = 64;
+    g.fillStyle = pal.hd; g.fillRect(6, 6, pw - 12, hh);
+    g.fillStyle = pal.acc; g.fillRect(6, 6 + hh, pw - 12, 4);
+    g.fillStyle = pal.hfg; g.font = "bold 28px system-ui, sans-serif";
+    g.fillText(h1, 18, 48, pw - 36);
+    y = 6 + hh + 28;
+  } else {
+    g.fillStyle = pal.fg; g.font = "bold 30px system-ui, sans-serif";
+    g.fillText(h1, 20, 48, pw - 40);
+    g.fillStyle = pal.acc; g.fillRect(20, 58, pw - 40, 3);
+    y = 82;
+  }
+
+  const textW = pw - 40 - (hasImg && pw > ph ? imgBox + 12 : 0);
+  if (h2){
+    g.fillStyle = pal.sub; g.font = "600 18px system-ui, sans-serif";
+    for (const ln of wrapLines(g, h2, textW).slice(0, 2)){
+      g.fillText(ln, 20, y, textW); y += 22;
+    }
+    y += 6;
+  }
+  if (body){
+    g.fillStyle = pal.fg; g.font = "16px system-ui, sans-serif";
+    const maxY = ph - (foot ? 46 : 20) - (hasImg && pw < ph ? imgBox + 12 : 0);
+    for (const ln of wrapLines(g, body, textW)){
+      if (y > maxY) break;
+      g.fillText(ln, 20, y, textW); y += 21;
+    }
+  }
+  if (hasImg){
+    const ix = pw > ph ? pw - 20 - imgBox : (pw - imgBox) / 2;
+    const iy = pw > ph ? Math.max(76, (ph - 44 - imgBox) / 2 + 24) : ph - (foot ? 46 : 20) - imgBox;
+    const sw = desImg.naturalWidth || desImg.width, sh = desImg.naturalHeight || desImg.height;
+    const k = Math.min(imgBox / sw, imgBox / sh);
+    const dw = sw * k, dh = sh * k;
+    g.fillStyle = "#fff"; g.fillRect(ix, iy, imgBox, imgBox);
+    g.imageSmoothingEnabled = sw >= imgBox;
+    g.drawImage(desImg, ix + (imgBox - dw) / 2, iy + (imgBox - dh) / 2, dw, dh);
+    g.imageSmoothingEnabled = true;
+  }
+  if (foot){
+    g.fillStyle = pal.acc; g.fillRect(20, ph - 38, pw - 40, 2);
+    g.fillStyle = pal.fg; g.font = "600 15px system-ui, sans-serif";
+    g.fillText(foot, 20, ph - 18, pw - 40);
+  }
+}
+
+function render(){
+  const portrait = $("layout").value === "port";
+  const flip180 = $("flip180").checked;
+  const pw = portrait ? H : W, ph = portrait ? W : H;
+  const pv = $("prev");
+  pv.width = pw; pv.height = ph;
+  pv.className = portrait ? "port" : "";
+
+  if (activeTab === "photo" && !srcImg){
+    const g = pv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, pw, ph);
+    frame = null; packed = null; thumbBytes = null;
+    $("upinfo").textContent = "";
+    refreshUp();
+    return;
+  }
+
+  const c = document.createElement("canvas"); c.width = pw; c.height = ph;
+  const g = c.getContext("2d", {willReadFrequently: true});
+  if (activeTab === "design"){
+    drawDesigner(g, pw, ph);
+    if (!$("slTitle").dataset.edited) $("slTitle").value = ($("desH1").value || "").trim().slice(0, 31);
+  } else {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, pw, ph);
+    const rot = +$("rot").value, fit = $("fit").value;
+    const sw0 = srcImg.naturalWidth || srcImg.width, sh0 = srcImg.naturalHeight || srcImg.height;
+    const sw = rot % 180 ? sh0 : sw0, sh = rot % 180 ? sw0 : sh0;
+    let dw = pw, dh = ph;
+    if (fit !== "stretch"){ const k = fit === "cover" ? Math.max(pw / sw, ph / sh) : Math.min(pw / sw, ph / sh); dw = sw * k; dh = sh * k; }
+    { const z = +$("zoom").value / 100; dw *= z; dh *= z; }
+    { const mx = Math.abs(dw - pw) / 2, my = Math.abs(dh - ph) / 2; panX = Math.max(-mx, Math.min(mx, panX)); panY = Math.max(-my, Math.min(my, panY)); }
+    const iw = rot % 180 ? dh : dw, ih = rot % 180 ? dw : dh;
+    g.translate(pw / 2 + panX, ph / 2 + panY); g.rotate(rot * Math.PI / 180);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(srcImg, -iw / 2, -ih / 2, iw, ih);
+  }
+
+  const bri = activeTab === "photo" ? +$("bri").value : 0;
+  const con = activeTab === "photo" ? +$("con").value : 0;
+  const dmode = activeTab === "photo" ? $("dith").value : "none";
+  const pmode = activeTab === "photo" ? $("palMode").value : "bwry";
+  const pf = prepare(g.getImageData(0, 0, pw, ph).data, bri, con, pw, ph);
+  const idx = quantize(pf, dmode, pmode, pw, ph);
+
+  const showPal = $("epaperSim").checked ? PAL_INK : PAL_SCR;
+  const pg = pv.getContext("2d"), im = pg.createImageData(pw, ph);
+  for (let i = 0; i < pw * ph; i++){
+    const p = showPal[idx[i]];
+    im.data[i*4] = p[0]; im.data[i*4+1] = p[1]; im.data[i*4+2] = p[2]; im.data[i*4+3] = 255;
+  }
+  pg.putImageData(im, 0, 0);
+
+  const panelIdx = mapPanelIdx(idx, pw, ph, portrait, flip180);
+  frame = toFrame(panelIdx);
+  packed = packFrame(frame);
+  thumbBytes = makeThumb32x24(panelIdx);
+  const slotsLeft = lastSum ? Math.max(0, lastSum.max - lastSum.used) : N_SLOTS;
+  $("upinfo").textContent = T("up_ready_est", (packed.data.length / 1024).toFixed(1), slotsLeft);
+  $("prog").value = 0;
+  refreshUp();
+}
+
+["fit", "rot", "dith", "palMode", "bri", "con", "zoom", "layout", "flip180", "epaperSim",
+ "desTheme", "desH1", "desH2", "desBody", "desFoot"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    $("zoomVal").textContent = $("zoom").value + "%";
+    $("briVal").textContent = $("bri").value;
+    $("conVal").textContent = $("con").value;
+    schedule();
+  });
+});
+["fit", "rot", "layout"].forEach(id => $(id).addEventListener("input", () => { panX = panY = 0; }));
+$("slTitle").addEventListener("input", () => { $("slTitle").dataset.edited = $("slTitle").value ? "1" : ""; });
+$("bPan0").onclick = () => { panX = panY = 0; $("zoom").value = 100; $("zoomVal").textContent = "100%"; schedule(); };
+{
+  const pv = $("prev"); let drag = null;
+  pv.addEventListener("pointerdown", e => { if (activeTab !== "photo" || !srcImg) return; drag = {x: e.clientX, y: e.clientY, px: panX, py: panY}; pv.setPointerCapture(e.pointerId); pv.style.cursor = "grabbing"; });
+  pv.addEventListener("pointermove", e => { if (!drag) return; const r = pv.getBoundingClientRect(); panX = drag.px + (e.clientX - drag.x) * pv.width / r.width; panY = drag.py + (e.clientY - drag.y) * pv.height / r.height; schedule(); });
+  const end = () => { drag = null; pv.style.cursor = activeTab === "photo" ? "grab" : "default"; };
+  pv.addEventListener("pointerup", end); pv.addEventListener("pointercancel", end);
+  pv.addEventListener("wheel", e => { if (activeTab !== "photo" || !srcImg) return; e.preventDefault(); const z = $("zoom"); z.value = Math.max(100, Math.min(400, +z.value - Math.sign(e.deltaY) * 10)); $("zoomVal").textContent = z.value + "%"; schedule(); }, {passive: false});
+}
+$("file").onchange = () => {
+  const f = $("file").files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    srcImg = img; panX = panY = 0; $("zoom").value = 100; $("zoomVal").textContent = "100%";
+    if (!$("slTitle").dataset.edited) $("slTitle").value = f.name.replace(/\.[^.]+$/, "").slice(0, 31);
+    render();
+  };
+  img.onerror = () => add(T("err_img"), "sys");
+  img.src = URL.createObjectURL(f);
+};
+$("desFile").onchange = () => {
+  const f = $("desFile").files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { desImg = img; render(); };
+  img.onerror = () => add(T("err_img"), "sys");
+  img.src = URL.createObjectURL(f);
+};
+$("bDesClr").onclick = () => { desImg = null; $("desFile").value = ""; render(); };
+
+/* ---------- Upload ---------- */
+function refreshUp(){
+  const ok = connected() && frame && packed && !upBusy;
+  $("bUpShow").disabled = !ok;
+  $("bUp").disabled = !ok;
+  $("bUpStop").disabled = !upBusy;
+}
+function nextUp(ms){
+  return new Promise((res, rej) => {
+    const tick = () => {
+      if (upq.length) return res(upq.shift());
+      const timer = setTimeout(() => { upw = null; rej(new Error(T("no_ans"))); }, ms);
+      upw = () => { clearTimeout(timer); tick(); };
+    };
+    tick();
+  });
+}
+async function nextUpLine(re, ms){
+  const end = Date.now() + ms;
+  for (;;){
+    const t = await nextUp(Math.max(100, end - Date.now()));
+    if (/^UP FAIL/.test(t) || /^OTA FAIL/.test(t) || /^slot \d+: no room/.test(t)) throw new Error(t);
+    if (re.test(t)) return t;
+    if (Date.now() > end) throw new Error(T("no_ans"));
+  }
+}
+async function upload(slot, p, ui){
+  ui = ui || {};
+  upBusy = true; upAbort = false; thumbBusy = false; refreshUp();
+  upq.length = 0;
+  const data = p.data, prog = ui.prog || $("prog"), info = ui.info || $("upinfo");
+  prog.value = 0;
+  try{
+    const crc = crc32(data);
+    info.textContent = T("up_prep");
+    await send(Uint8Array.from([0x42, slot, ...le32(data.length), ...le32(crc), 8, p.fmt]), true);
+    const rdy = await nextUpLine(/^UP READY/, 90000);
+    const chunk = +/chunk=(\d+)/.exec(rdy)[1], w = +/win=(\d+)/.exec(rdy)[1];
+    const noResp = $("wmode").value === "nr" && chr.writeValueWithoutResponse;
+    const txPkt = async pkt => noResp ? chr.writeValueWithoutResponse(pkt) : (chr.writeValueWithResponse ? chr.writeValueWithResponse(pkt) : chr.writeValue(pkt));
+
+    if (ui.meta){
+      if (ui.meta.title){
+        const tb = utf8Trunc(ui.meta.title, Math.min(31, Math.max(16, chunk + 1)));
+        const mp = new Uint8Array(2 + tb.length);
+        mp[0] = 0x51; mp[1] = 0x00; mp.set(tb, 2);
+        await txPkt(mp);
+      }
+      if (ui.meta.thumb){
+        const th = ui.meta.thumb, step = Math.min(192, Math.max(16, chunk));
+        for (let off = 0; off < th.length; off += step){
+          const n = Math.min(step, th.length - off);
+          const mp = new Uint8Array(3 + n);
+          mp[0] = 0x51; mp[1] = 0x01; mp[2] = off; mp.set(th.subarray(off, off + n), 3);
+          await txPkt(mp);
+        }
+      }
+    }
+
+    let off = 0, seq = 0, since = 0;
+    const t0 = performance.now();
+    while (off < data.length){
+      if (upAbort) throw new Error(T("aborted"));
+      const n = Math.min(chunk, data.length - off);
+      const pkt = new Uint8Array(3 + n);
+      pkt[0] = 0x43; pkt[1] = seq & 255; pkt[2] = seq >> 8;
+      pkt.set(data.subarray(off, off + n), 3);
+      await txPkt(pkt);
+      off += n; seq++; since++;
+      if (since >= w || off >= data.length){
+        since = 0;
+        const a = await nextUpLine(/^UP ACK/, 15000);
+        if (+a.slice(7) !== off) throw new Error(T("bad_ack") + a);
+        prog.value = 100 * off / data.length;
+        const sec = Math.max(0.1, (performance.now() - t0) / 1000);
+        info.textContent = T("up_prog", (off / 1024).toFixed(1), (data.length / 1024).toFixed(1), (off / 1024 / sec).toFixed(1));
+      }
+    }
+    await send(Uint8Array.from([0x44]), true);
+    const ok = await nextUpLine(ui.okRe || /^UP OK/, 60000);
+    prog.value = 100;
+    const sec = (performance.now() - t0) / 1000;
+    if (ui.done) ui.done(ok, sec);
+    else {
+      saveFullThumb(slot, crc);
+      info.textContent = T("up_done", sec.toFixed(1));
+      await send("40");
+      if (ui.show){
+        await waitMs(250);
+        refreshOnDrawDone = true;
+        ssLast = slot;
+        await send(Uint8Array.from([0x45, slot]));
+        drawCountdown(slot);
+      }
+    }
+  }catch(e){
+    add(T("up_fail") + e.message, "sys");
+    info.textContent = T("up_fail") + e.message;
+    try{ await send(Uint8Array.from([0x49])); }catch(_){}
+  }finally{
+    upBusy = false; refreshUp();
+  }
+}
+
+$("bUpShow").onclick = () => { if (frame && packed) upload(+$("slot").value, packed, {show: true, meta: {title: $("slTitle").value.trim(), thumb: thumbBytes}}); };
+$("bUp").onclick = () => { if (frame && packed) upload(+$("slot").value, packed, {show: false, meta: {title: $("slTitle").value.trim(), thumb: thumbBytes}}); };
+$("bUpStop").onclick = () => { upAbort = true; };
+
+/* ---------- Slideshow, Settings, Demo, OTA, Dev ---------- */
+$("bSsNext").onclick = () => send("4C");
+$("bSsSet").onclick = () => {
+  const mins = Math.max(1, Math.min(10080, Math.round((+$("ssEvery").value || 60) * +$("ssUnit").value)));
+  const mask = readSsMask() >>> 0;
+  if ($("ssOn").checked && mask === 0){ alert(T("ss_none")); return; }
+  if ($("ssOn").checked && mins < 5 && !confirm(T("ss_fast"))) return;
+  const clean = Math.max(0, Math.min(250, Math.round(+$("ssClean").value) || 0));
+  send(Uint8Array.from([0x4A, $("ssOn").checked ? 1 : 0, mins & 255, mins >> 8, mask & 255, ssPoll, clean, +$("ssCleanMode").value, (mask >>> 8) & 255, (mask >>> 16) & 255, (mask >>> 24) & 255]));
+  setTimeout(() => send(Uint8Array.from([0x4F, 8, +$("ssOrder").value])), 250);
+};
+
+$("bBlink").onclick = () => send("10");
+$("bName").onclick = () => {
+  const v = $("mName").value.trim();
+  if (!/^[A-Za-z0-9]{0,5}$/.test(v)){ alert(T("name_bad")); return; }
+  send(Uint8Array.from([0x4E, ...[...v].map(ch => ch.charCodeAt(0))]));
+};
+$("bSysSave").onclick = async () => {
+  const clampW = v => Math.max(10, Math.min(250, Math.round(+v) || 60));
+  const tap = clampW($("mTap").value), boot = clampW($("mBoot").value);
+  $("mTap").value = tap; $("mBoot").value = boot;
+  const cmds = [
+    Uint8Array.from([0x4F, 6, tap, boot]),
+    Uint8Array.from([0x4F, 4, +$("mLed").value]),
+    Uint8Array.from([0x4F, 9, $("mSplash").checked ? 1 : 0]),
+    Uint8Array.from([0x4F, 10, $("mTapWake").checked ? 1 : 0]),
+    Uint8Array.from([0x4F, 11, $("mNfcAuto").checked ? 1 : 0]),
+  ];
+  for (const c of cmds){ await send(c); await waitMs(120); }
+  await send("4F 03");
+};
+
+const DEMO_STAGES = [
+  ["demoSplash", 0x10, "d_splash"], ["demoTestcard", 0x20, "d_test"], ["demoPatternC", 0x80, "d_grid"],
+  ["demoSpiral", 0x40, "d_spiral"], ["demoSlide", 0x04, "d_slide"], ["demoHwInfo", 0x08, "d_hw"], ["demoRipples", 0x1000, "d_rip"]
+];
+const demoMask = () => DEMO_STAGES.reduce((m, [id, bit]) => $(id).checked ? m | bit : m, 0);
+function fillDemoSlotSelect(){
+  const sel = $("demoSlot"), keep = sel.value; sel.textContent = "";
+  slots.slice().sort((a, b) => a.n - b.n).forEach(s => { const o = document.createElement("option"); o.value = s.n; o.textContent = s.name ? `#${s.n} ${s.name}` : String(s.n); sel.appendChild(o); });
+  if (slots.some(s => String(s.n) === keep)) sel.value = keep;
+  renderDemo();
+}
+function renderDemo(){
+  const on = connected(), needSlide = $("demoSlide").checked;
+  const cnt = DEMO_STAGES.filter(([id]) => $(id).checked).length;
+  $("demoSlot").disabled = !on || !needSlide || !slots.length;
+  $("bDemo").disabled = !on || !cnt || (needSlide && !slots.length);
+  const totalSec = cnt * 22 + (cnt && ssLast >= 0 ? 22 : 0);
+  $("demoTime").textContent = cnt ? T("demo_est", Math.floor(totalSec / 60), totalSec % 60) : "";
+}
+DEMO_STAGES.forEach(([id]) => { $(id).onchange = renderDemo; });
+$("bDemo").onclick = () => {
+  const names = DEMO_STAGES.filter(([id]) => $(id).checked).map(([, , k]) => T(k)).join(", ");
+  if (!confirm(T("demo_conf", names))) return;
+  const n = $("demoSlide").checked ? +$("demoSlot").value : 0, m = demoMask();
+  demoPending = true;
+  send(Uint8Array.from([0x50, n, m & 0xFF, (m >> 8) & 0xFF]));
+};
+
+function renderOta(){
+  $("otaNow").textContent = fwVer ? T("ota_cur", fwVer, curImg || "?") : T("ota_none");
+  $("otaTr").textContent = curTr === 1 ? T("ota_t1") : curTr === 2 ? T("ota_t2", curTn) : curTr === 3 ? T("ota_t3") : "";
+  $("bFwUp").disabled = !(connected() && otaImg && otaImg.ok) || upBusy || curTr === 1;
+  $("bFwGo").disabled = !(connected() && otaStaged) || upBusy;
+}
+function otaParse(buf){
+  const d = new Uint8Array(buf), r = {ok: false, len: d.length, data: d, why: ""}, dv = new DataView(buf);
+  if (d.length < 0x4000 || d.length > 0x1F000) r.why = T("ota_sz");
+  else if (!(d[8] === 0x4B && d[9] === 0x4E && d[10] === 0x4C && d[11] === 0x54)) r.why = T("ota_hdr");
+  else if (dv.getUint32(0x18, true) !== d.length) r.why = T("ota_len");
+  else {
+    const key = "N420 fw "; let ver = "";
+    outer: for (let i = 0; i + key.length + 12 < d.length; i++){
+      for (let k = 0; k < key.length; k++) if (d[i + k] !== key.charCodeAt(k)) continue outer;
+      let v = ""; for (let j = 0; j < 12 && d[i + key.length + j] > 32 && d[i + key.length + j] < 127; j++) v += String.fromCharCode(d[i + key.length + j]);
+      if (/^420-/.test(v)) { ver = v; break; }
+    }
+    if (!/^420-/.test(ver)) r.why = T("ota_ver");
+    else { r.ok = true; r.ver = ver; r.crc = crc32(d); }
+  }
+  return r;
+}
+$("fwFile").onchange = async () => {
+  const f = $("fwFile").files[0]; otaImg = null; otaStaged = null;
+  if (f){
+    otaImg = otaParse(await f.arrayBuffer());
+    $("otaFile").textContent = otaImg.ok ? T("ota_okf", otaImg.ver, otaImg.len, otaImg.crc.toString(16).toUpperCase().padStart(8, "0")) : T("ota_badf") + otaImg.why;
+  }
+  renderOta();
+};
+$("bFwUp").onclick = async () => {
+  if (!otaImg || !otaImg.ok) return;
+  otaStaged = null;
+  await upload(0xF0, {fmt: 0, data: otaImg.data}, {prog: $("otaProg"), info: $("otaFile"), okRe: /^OTA STAGED/,
+    done: (ok, sec) => { $("otaFile").textContent = T("ota_staged", sec.toFixed(1), ok); }});
+  renderOta();
+};
+$("bFwGo").onclick = () => {
+  if (!otaStaged || !confirm(T("ota_sw", otaStaged))) return;
+  reWanted = 1; send("4F 07 a5");
+};
+
+$("bConn").onclick = connect;
+$("bRe").onclick = reconnect;
+$("bDisc").onclick = () => { if (connected()) dev.gatt.disconnect(); };
+$("bList").onclick = () => send("40");
+$("bEraseAll").onclick = () => { if (confirm(T("del_confirm"))){ send("41 ff"); setTimeout(() => send("40"), 4000); } };
+$("bOdSet").onclick = () => send(Uint8Array.from([0x4D, +$("oMode").value, 31, 0xE4]));
+$("bReboot").onclick = () => { reWanted = 1; send("4F A5"); };
+$("bHideEmpty").onclick = () => { emptyDismissed = true; $("emptyHint").hidden = true; };
+document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
+$("bRaw").onclick = () => send($("raw").value);
+$("raw").addEventListener("keydown", e => { if (e.key === "Enter") $("bRaw").click(); });
+$("bClear").onclick = () => { logEl.textContent = ""; plain = ""; };
+$("bCopy").onclick = async () => { try{ await navigator.clipboard.writeText(plain); add(T("copied"), "sys"); }catch(e){} };
+$("bSave").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([plain], {type: "text/plain"}));
+  a.download = "badge420-log-" + new Date().toISOString().replace(/[:.]/g, "-") + ".txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("bLang").onclick = () => {
+  lang = lang === "en" ? "ru" : "en";
+  try{ localStorage.setItem("lang420", lang); }catch(e){}
+  applyLang();
+  setState(connected(), stKey, stArg);
+  renderSlots(lastSum);
+  render();
+};
+setInterval(() => {
+  const t = $("tmr"), now = Date.now(), mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  if (connected()) t.textContent = upBusy ? "" : T("idle_tmr", mmss(Math.max(0, Math.round((idleEnd - now) / 1000))));
+  else t.textContent = winEnd > now ? T("win_tmr", Math.round((winEnd - now) / 1000)) : "";
+}, 1000);
+
+let installEv = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; $("bInstall").hidden = false; });
+window.addEventListener("appinstalled", () => { installEv = null; $("bInstall").hidden = true; });
+$("bInstall").onclick = async () => { if (!installEv) return; installEv.prompt(); try{ await installEv.userChoice; }catch(e){} installEv = null; $("bInstall").hidden = true; };
+
+applyLang();
+setState(false, "st_off");
+renderSlots(null);
+render();
+</script>
+</body>
+</html>
