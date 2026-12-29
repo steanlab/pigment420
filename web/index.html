@@ -12,7 +12,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e6e8eb;--card:#1e2126;--bd:#343a43;--acc:#60a5fa;--mut:#9aa3af;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--log:#0b0d10;--logfg:#a7f3d0}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:12px 16px 48px}
-main{max-width:880px;margin:0 auto}
+main{max-width:900px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
 h1{font-size:18px;margin:0}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -27,14 +27,14 @@ button.sm{padding:4px 9px;font-size:13px}
 button.danger{border-color:#d33;color:#d33}
 input,select,textarea{font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
 input[type=text]{width:14em}
-input[type=range]{padding:0;width:8.5em}
+input[type=range]{padding:0;width:7.5em}
 textarea{width:100%;min-height:66px;resize:vertical}
 progress{width:100%;height:8px;border-radius:4px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
 th{color:var(--mut);font-weight:600;font-size:12px}
 .pvbox{display:flex;flex-direction:column;align-items:center;gap:6px}
-#prev{touch-action:none;cursor:grab;width:400px;max-width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;image-rendering:pixelated;background:#fff}
+#prev{touch-action:none;cursor:grab;width:400px;max-width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;image-rendering:pixelated;background:#e6e2d8}
 #prev.port{width:300px}
 #st,small,label{color:var(--mut)}
 label{font-size:13px}
@@ -43,10 +43,10 @@ label{font-size:13px}
 .pill.ok{color:var(--ok);border-color:var(--ok)}
 .pill.warn{color:var(--warn);border-color:var(--warn)}
 .pill.bad{color:var(--bad);border-color:var(--bad)}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1 1 auto}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1 1 120px}
 .cols{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-.cols>div:first-child{flex:1 1 280px}
+.cols>div:first-child{flex:1 1 300px}
 .cols>div:last-child{flex:0 0 auto;max-width:100%}
 .banner{padding:9px 12px;border-radius:10px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);font-size:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .banner[hidden]{display:none}
@@ -61,6 +61,9 @@ details.card[open]>summary{margin-bottom:10px}
 .tag-on{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--acc);color:#fff;margin-left:4px}
 .navbox{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);margin-bottom:8px}
 .navbox span{font-size:13px;text-align:center}
+.subbox{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.subbox summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--mut)}
+.subbox[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -87,7 +90,7 @@ details.card[open]>summary{margin-bottom:10px}
 </div>
 
 <div id="emptyHint" class="banner" hidden>
-  <span data-t="empty_hint">В памяти пока нет слайдов. Выберите фото или соберите карточку ниже и нажмите «Загрузить и показать».</span>
+  <span data-t="empty_hint">В памяти пока нет слайдов. Загрузите фото, соберите этикетку или выберите арт-генератор ниже.</span>
   <button class="sm" id="bHideEmpty" data-t="ok">Понятно</button>
 </div>
 
@@ -110,8 +113,9 @@ details.card[open]>summary{margin-bottom:10px}
 <div class="card">
   <h2 data-t="new_h">Новый слайд</h2>
   <div class="tabs">
-    <button id="tabPhoto" class="pri" data-t="tab_photo">Картинка (фото / арт)</button>
-    <button id="tabDesign" data-t="tab_design">Конструктор (этикетка / бейдж)</button>
+    <button id="tabPhoto" class="pri" data-t="tab_photo">Картинка</button>
+    <button id="tabDesign" data-t="tab_design">Конструктор</button>
+    <button id="tabArt" data-t="tab_art">Арт-генератор</button>
   </div>
   <div class="cols">
     <div>
@@ -129,60 +133,103 @@ details.card[open]>summary{margin-bottom:10px}
         <div class="row">
           <label data-t="fit">вписать</label>
           <select id="fit">
-            <option value="cover" data-t="fit_cover">заполнить (обрезать)</option>
-            <option value="contain" data-t="fit_contain">целиком (белые поля)</option>
+            <option value="cover" data-t="fit_cover">заполнить</option>
+            <option value="contain" data-t="fit_contain">целиком</option>
             <option value="stretch" data-t="fit_stretch">растянуть</option>
           </select>
           <label data-t="rot">поворот</label>
           <select id="rot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+          <select id="scaleMode">
+            <option value="smooth" data-t="sc_smooth">плавно (фото)</option>
+            <option value="crisp" data-t="sc_crisp">чётко (пиксели/QR)</option>
+          </select>
         </div>
         <div class="row">
           <label data-t="zoom">масштаб</label><input type="range" id="zoom" min="100" max="400" value="100"><span id="zoomVal">100%</span>
           <button class="sm" id="bPan0" data-t="reset">сброс</button>
+          <button class="sm" id="bLiftDark" data-t="lift_dark">Вытянуть тёмное</button>
         </div>
-        <div class="row"><small data-t="pan_hint">Двигайте картинку на превью пальцем или мышью, колесо меняет масштаб.</small></div>
         <div class="row">
-          <label data-t="pal_lbl">цвета</label>
-          <select id="palMode">
-            <option value="bwry" data-t="pal_bwry">4 цвета (фото и арт)</option>
-            <option value="bwr" data-t="pal_bwr">Ч/Б + Красный</option>
-            <option value="bwy" data-t="pal_bwy">Ч/Б + Жёлтый</option>
-            <option value="bw" data-t="pal_bw">Только Ч/Б (текст, QR)</option>
+          <label data-t="style_lbl">стиль</label>
+          <select id="artStyle">
+            <option value="natural" data-t="st_nat">Естественный (4 цвета)</option>
+            <option value="riso" data-t="st_riso">Ризография / постер</option>
+            <option value="noir" data-t="st_noir">Нуар + Алый акцент</option>
+            <option value="sepia" data-t="st_sepia">Тёплая гравюра (Ч/Б/Ж)</option>
+            <option value="bw" data-t="st_bw">Только Ч/Б (текст, QR)</option>
           </select>
           <label data-t="dith">растр</label>
           <select id="dith">
-            <option value="fs" data-t="dith_fs">Флойд–Стейнберг (фото)</option>
-            <option value="atk" data-t="dith_atk">Аткинсон (графика, текст)</option>
+            <option value="fs" data-t="dith_fs">Флойд–Стейнберг</option>
+            <option value="atk" data-t="dith_atk">Аткинсон</option>
             <option value="bay" data-t="dith_bay">Упорядоченный</option>
             <option value="none" data-t="dith_none">Без растра</option>
           </select>
         </div>
         <div class="row">
-          <label data-t="bri">яркость</label><input type="range" id="bri" min="-60" max="60" value="0"><span id="briVal">0</span>
-          <label data-t="con">контраст</label><input type="range" id="con" min="-60" max="60" value="0"><span id="conVal">0</span>
+          <label data-t="mat_lbl">паспарту</label>
+          <select id="matMode">
+            <option value="none" data-t="mat_none">без полей</option>
+            <option value="thin" data-t="mat_thin">тонкое белое (12 px)</option>
+            <option value="exhibit" data-t="mat_ex">выставочное с подписью</option>
+          </select>
+          <input type="text" id="matCap" style="width:11em" data-ph="ph_matcap" placeholder="подпись под фото" hidden>
         </div>
+        <details class="subbox">
+          <summary data-t="prepress_h">Цвет и печать (гамма, насыщенность, отсечка белого)</summary>
+          <div class="row">
+            <label data-t="bri">яркость</label><input type="range" id="bri" min="-60" max="60" value="0"><span id="briVal">0</span>
+            <label data-t="con">контраст</label><input type="range" id="con" min="-60" max="60" value="0"><span id="conVal">0</span>
+          </div>
+          <div class="row">
+            <label data-t="sat">насыщенность</label><input type="range" id="sat" min="-100" max="100" value="15"><span id="satVal">+15</span>
+            <label data-t="gam">гамма</label><input type="range" id="gamma" min="70" max="160" value="120"><span id="gammaVal">1.20</span>
+          </div>
+          <div class="row">
+            <label data-t="wclip">чистота белого</label><input type="range" id="wClip" min="0" max="30" value="6"><span id="wClipVal">6%</span>
+          </div>
+        </details>
       </div>
 
       <div id="paneDesign" hidden>
         <div class="row">
-          <label data-t="theme">стиль</label>
+          <label data-t="theme">шаблон</label>
           <select id="desTheme">
-            <option value="gallery" data-t="th_gallery">Галерея (белый лист, красная линия)</option>
-            <option value="badge" data-t="th_badge">Бейдж (тёмная шапка, жёлтый акцент)</option>
-            <option value="alert" data-t="th_alert">Статус (жёлтая карточка)</option>
-            <option value="dark" data-t="th_dark">Тёмный (инверсный)</option>
+            <option value="placard" data-t="th_placard">Музейная этикетка</option>
+            <option value="swiss" data-t="th_swiss">Швейцарский плакат</option>
+            <option value="exhibit" data-t="th_exhibit">Карточка экспоната</option>
+            <option value="dark" data-t="th_dark">Тёмный зал</option>
+          </select>
+          <label data-t="sz_lbl">размер</label>
+          <select id="desSize">
+            <option value="sm" data-t="sz_sm">компактный</option>
+            <option value="md" selected data-t="sz_md">средний</option>
+            <option value="lg" data-t="sz_lg">крупный</option>
           </select>
         </div>
-        <div class="row"><input type="text" id="desH1" style="width:100%" data-ph="ph_h1" placeholder="Заголовок (имя или художник)" value="Pigment420"></div>
-        <div class="row"><input type="text" id="desH2" style="width:100%" data-ph="ph_h2" placeholder="Подзаголовок (должность или год, техника)" value="4.20&quot; 400x300 BWRY"></div>
-        <div class="row"><textarea id="desBody" data-ph="ph_body" placeholder="Основной текст (переносы строк сохраняются)">E-paper photo frame
-and gallery display</textarea></div>
-        <div class="row"><input type="text" id="desFoot" style="width:100%" data-ph="ph_foot" placeholder="Нижняя строка (зал, статус, контакт)" value="Tap NFC to connect"></div>
+        <div class="row"><input type="text" id="desH1" style="width:100%" data-ph="ph_h1" placeholder="Заголовок (автор, имя)" value="Claude Monet"></div>
+        <div class="row"><input type="text" id="desH2" style="width:100%" data-ph="ph_h2" placeholder="Подзаголовок (год, техника, должность)" value="Impression, Sunrise · 1872"></div>
+        <div class="row"><textarea id="desBody" data-ph="ph_body" placeholder="Аннотация или основной текст">Oil on canvas, 48 x 63 cm.
+Musee Marmottan Monet, Paris.</textarea></div>
+        <div class="row"><input type="text" id="desFoot" style="width:100%" data-ph="ph_foot" placeholder="Нижняя строка / номер зала" value="HALL 04 · AUDIO GUIDE"></div>
         <div class="row">
-          <label data-t="des_img">QR или мини-картинка справа/снизу:</label>
+          <label data-t="des_img">QR или мини-иллюстрация:</label>
           <input type="file" id="desFile" accept="image/*" style="max-width:210px">
           <button class="sm" id="bDesClr" data-t="clear_img">Убрать</button>
         </div>
+      </div>
+
+      <div id="paneArt" hidden>
+        <div class="row">
+          <label data-t="art_kind">композиция</label>
+          <select id="artGenKind">
+            <option value="mondrian" data-t="art_mon">Мондриан (De Stijl)</option>
+            <option value="supr" data-t="art_sup">Супрематизм</option>
+            <option value="bauhaus" data-t="art_bau">Баухаус (сетка 4×3)</option>
+          </select>
+          <button class="pri sm" id="bArtMix" data-t="art_mix">Перемешать</button>
+        </div>
+        <div class="row"><small data-t="art_hint">Создаёт уникальную векторно-чёткую геометрическую картину в 4 чистых пигментах без полутонов. Нажимайте «Перемешать» до удачной композиции.</small></div>
       </div>
 
       <div class="row" style="margin-top:8px">
@@ -265,7 +312,10 @@ and gallery display</textarea></div>
   <div class="warnbox" data-t="demo_warn">При запуске Bluetooth отключится на всё время тура. Подключитесь снова вручную, когда рамка закончит.</div>
   <div class="row">
     <label><input type="checkbox" id="demoSplash" checked> <span data-t="d_splash">заставка</span></label>
-    <label><input type="checkbox" id="demoTestcard" checked> <span data-t="d_test">тест-таблица</span></label>
+    <label><input type="checkbox" id="demoMondrian" checked> <span data-t="d_mon">Мондриан</span></label>
+    <label><input type="checkbox" id="demoSupr"> <span data-t="d_sup">Супрематизм</span></label>
+    <label><input type="checkbox" id="demoBauhaus" checked> <span data-t="d_bau">Баухаус</span></label>
+    <label><input type="checkbox" id="demoTestcard"> <span data-t="d_test">тест-таблица</span></label>
     <label><input type="checkbox" id="demoPatternC"> <span data-t="d_grid">сетка</span></label>
     <label><input type="checkbox" id="demoSpiral"> <span data-t="d_spiral">спираль</span></label>
     <label><input type="checkbox" id="demoSlide"> <span data-t="d_slide">слайд</span></label>
@@ -338,7 +388,7 @@ const EN = {
   blink: "Blink LED",
   conn_hint: "Tap the frame with a phone (NFC) to wake Bluetooth, then click Connect (Chrome/Edge).",
   show_all: "show all BLE devices",
-  empty_hint: "No slides stored yet. Pick a picture or design a card below and click Upload & Show.",
+  empty_hint: "No slides stored yet. Upload a picture, design a placard, or generate art below.",
   ok: "Got it",
   slots_h: "Slides in memory",
   prev_slide: "← Previous",
@@ -350,43 +400,66 @@ const EN = {
   list_wait: "list not loaded yet",
   erase_all: "Erase all slots",
   new_h: "New slide",
-  tab_photo: "Picture (photo / art)",
-  tab_design: "Designer (placard / badge)",
+  tab_photo: "Picture",
+  tab_design: "Designer",
+  tab_art: "Art generator",
   layout: "layout",
   lay_land: "Landscape (400×300)",
   lay_port: "Portrait (300×400)",
   flip180: "rotate 180°",
   fit: "fit",
-  fit_cover: "fill (crop)",
-  fit_contain: "whole (white margins)",
+  fit_cover: "fill",
+  fit_contain: "whole",
   fit_stretch: "stretch",
   rot: "rotate",
+  sc_smooth: "smooth (photo)",
+  sc_crisp: "crisp (pixel/QR)",
   zoom: "zoom",
   reset: "reset",
-  pan_hint: "Drag preview to pan; mouse wheel zooms.",
-  pal_lbl: "colours",
-  pal_bwry: "4 colours (photo & art)",
-  pal_bwr: "B/W + Red",
-  pal_bwy: "B/W + Yellow",
-  pal_bw: "B/W only (text, QR)",
+  lift_dark: "Lift dark photo",
+  style_lbl: "style",
+  st_nat: "Natural (4 colours)",
+  st_riso: "Risograph / poster",
+  st_noir: "Noir + Crimson accent",
+  st_sepia: "Warm etching (B/W/Y)",
+  st_bw: "B/W only (text, QR)",
   dith: "dither",
-  dith_fs: "Floyd–Steinberg (photos)",
-  dith_atk: "Atkinson (text, line art)",
+  dith_fs: "Floyd–Steinberg",
+  dith_atk: "Atkinson",
   dith_bay: "Ordered",
   dith_none: "None",
+  mat_lbl: "mat",
+  mat_none: "full bleed",
+  mat_thin: "thin white (12 px)",
+  mat_ex: "exhibition mat + caption",
+  ph_matcap: "caption under photo",
+  prepress_h: "Prepress (gamma, saturation, white clip)",
   bri: "brightness",
   con: "contrast",
-  theme: "style",
-  th_gallery: "Gallery placard (white paper, red rule)",
-  th_badge: "Badge (dark header, yellow accent)",
-  th_alert: "Status card (yellow tint)",
-  th_dark: "Dark (inverted)",
-  ph_h1: "Title (name or artist)",
-  ph_h2: "Subtitle (role or year, medium)",
-  ph_body: "Body text (line breaks preserved)",
-  ph_foot: "Footer (room, status, contact)",
+  sat: "saturation",
+  gam: "gamma",
+  wclip: "white clip",
+  theme: "layout",
+  th_placard: "Museum placard",
+  th_swiss: "Swiss poster",
+  th_exhibit: "Exhibit card",
+  th_dark: "Dark gallery",
+  sz_lbl: "size",
+  sz_sm: "compact",
+  sz_md: "medium",
+  sz_lg: "large",
+  ph_h1: "Title (artist, name)",
+  ph_h2: "Subtitle (year, medium, role)",
+  ph_body: "Annotation or body text",
+  ph_foot: "Footer / room number",
   des_img: "Optional QR or image:",
   clear_img: "Remove",
+  art_kind: "composition",
+  art_mon: "Mondrian (De Stijl)",
+  art_sup: "Suprematism",
+  art_bau: "Bauhaus (4×3 grid)",
+  art_mix: "Shuffle",
+  art_hint: "Generates crisp vector-sharp geometric art in pure 4 pigments. Click Shuffle until you like it.",
   sl_name: "title",
   ph_title: "e.g. Monet 1872",
   to_slot: "slot",
@@ -426,6 +499,9 @@ const EN = {
   demo_h: "Demo tour",
   demo_warn: "Bluetooth disconnects during the tour. Reconnect manually once finished.",
   d_splash: "splash",
+  d_mon: "Mondrian",
+  d_sup: "Suprematism",
+  d_bau: "Bauhaus",
   d_test: "test card",
   d_grid: "grid",
   d_spiral: "spiral",
@@ -585,10 +661,10 @@ function applyLang(){
   ruPh.forEach((orig, el) => { el.placeholder = lang === "en" ? (EN[el.dataset.ph] || orig) : orig; });
 }
 
-/* ---------- LZ + BWRY Lab Dithering ---------- */
+/* ---------- LZ + Prepress BWRY Lab Dithering ---------- */
 const LZ_WIN = 2048, W = 400, H = 300, LB = 100, FRAME_LEN = 30000, N_SLOTS = 32;
 const PAL_SCR = [[255,255,255],[0,0,0],[200,30,30],[235,200,20]];
-const PAL_INK = [[238,235,226],[26,26,29],[168,36,32],[220,184,32]];
+const PAL_INK = [[230,226,216],[30,30,34],[168,40,36],[216,180,40]];
 const OD = [1, 0, 3, 2];
 const PANEL_PAL = [[0,0,0],[255,255,255],[235,200,20],[200,30,30]];
 const BAYER8 = [0,32,8,40,2,34,10,42, 48,16,56,24,50,18,58,26, 12,44,4,36,14,46,6,38, 60,28,52,20,62,30,54,22,
@@ -608,7 +684,7 @@ function rgb2lab(r, g, b){
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 const PAL_LAB = PAL_SCR.map(c => rgb2lab(c[0], c[1], c[2]));
-function activeChoices(mode){ return mode === "bw" ? [0,1] : mode === "bwr" ? [0,1,2] : mode === "bwy" ? [0,1,3] : [0,1,2,3]; }
+function styleChoices(st){ return st === "bw" ? [0,1] : st === "noir" ? [0,1,2] : st === "sepia" ? [0,1,3] : [0,1,2,3]; }
 function nearest(r, g, b, choices){
   const [L, A, B] = rgb2lab(r, g, b);
   let bi = choices[0], bd = 1e18;
@@ -705,25 +781,71 @@ function crc32(d){
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 
-function prepare(rgba, bri, con, pw, ph){
-  const f = new Float32Array(pw * ph * 3);
-  const c = con * 2.55, k = (259 * (c + 255)) / (255 * (259 - c)), b = bri * 2.55;
-  for (let i = 0, j = 0; i < pw * ph; i++, j += 3){
+function sharpenBuf(f, pw, ph, amt){
+  const o = new Float32Array(f);
+  for (let y = 1; y < ph - 1; y++) for (let x = 1; x < pw - 1; x++){
+    const p = (y * pw + x) * 3;
     for (let ch = 0; ch < 3; ch++){
-      const v = rgba[i * 4 + ch], a = rgba[i * 4 + 3] / 255;
-      const m = v * a + 255 * (1 - a);
-      f[j + ch] = Math.max(0, Math.min(255, k * (m - 128) + 128 + b));
+      const c = f[p + ch];
+      const avg = (f[p - 3 + ch] + f[p + 3 + ch] + f[p - pw * 3 + ch] + f[p + pw * 3 + ch]) * 0.25;
+      o[p + ch] = Math.max(0, Math.min(255, c + (c - avg) * amt));
     }
   }
+  return o;
+}
+
+function prepare(rgba, opts, pw, ph){
+  let f = new Float32Array(pw * ph * 3);
+  const c = (opts.con + (opts.style === "riso" ? 18 : 0)) * 2.55;
+  const k = (259 * (c + 255)) / (255 * (259 - c)), b = opts.bri * 2.55;
+  const satMul = 1 + (opts.sat + (opts.style === "riso" ? 35 : 0)) / 100;
+  const invG = 1 / Math.max(0.5, opts.gamma);
+  const wThr = 255 - opts.wClip * 2.55;
+
+  for (let i = 0, j = 0; i < pw * ph; i++, j += 3){
+    const a = rgba[i * 4 + 3] / 255;
+    let r = rgba[i * 4] * a + 255 * (1 - a);
+    let g = rgba[i * 4 + 1] * a + 255 * (1 - a);
+    let bl = rgba[i * 4 + 2] * a + 255 * (1 - a);
+
+    r = 255 * Math.pow(Math.max(0, Math.min(255, r)) / 255, invG);
+    g = 255 * Math.pow(Math.max(0, Math.min(255, g)) / 255, invG);
+    bl = 255 * Math.pow(Math.max(0, Math.min(255, bl)) / 255, invG);
+
+    r = k * (r - 128) + 128 + b;
+    g = k * (g - 128) + 128 + b;
+    bl = k * (bl - 128) + 128 + b;
+
+    const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
+    r = lum + (r - lum) * satMul;
+    g = lum + (g - lum) * satMul;
+    bl = lum + (bl - lum) * satMul;
+
+    if (opts.style === "noir"){
+      if (!(r - Math.max(g, bl) > 36 && r > 75)) { r = g = bl = lum; }
+    } else if (opts.style === "sepia"){
+      r = lum; g = lum * 0.94; bl = lum * 0.58;
+    } else if (opts.style === "bw"){
+      r = g = bl = lum;
+    }
+
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    bl = Math.max(0, Math.min(255, bl));
+    if (Math.min(r, g, bl) >= wThr){ r = g = bl = 255; }
+    f[j] = r; f[j + 1] = g; f[j + 2] = bl;
+  }
+  if (opts.style === "riso") f = sharpenBuf(f, pw, ph, 0.75);
   return f;
 }
-function quantize(f, mode, palMode, pw, ph){
-  const choices = activeChoices(palMode);
+
+function quantize(f, mode, style, pw, ph){
+  const choices = styleChoices(style);
   const idx = new Uint8Array(pw * ph);
   if (mode === "none"){ for (let p = 0; p < pw * ph; p++) idx[p] = nearest(f[p*3], f[p*3+1], f[p*3+2], choices); return idx; }
   if (mode === "bay"){
     for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++){
-      const p = y * pw + x, t = (BAYER8[(y & 7) * 8 + (x & 7)] + 0.5) / 64 - 0.5, s = 96 * t;
+      const p = y * pw + x, t = (BAYER8[(y & 7) * 8 + (x & 7)] + 0.5) / 64 - 0.5, s = 92 * t;
       idx[p] = nearest(f[p*3] + s, f[p*3+1] + s, f[p*3+2] + s, choices);
     }
     return idx;
@@ -749,6 +871,7 @@ function quantize(f, mode, palMode, pw, ph){
   }
   return idx;
 }
+
 function mapPanelIdx(idx, pw, ph, portrait, flip180){
   const out = new Uint8Array(W * H);
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++){
@@ -1010,10 +1133,7 @@ function lineHook(t){
 /* ---------- Thumbnails Cache & Tag Fetch ---------- */
 const crcHex = v => (v >>> 0).toString(16).toUpperCase().padStart(8, "0");
 function saveThumb(slot, crc, bytes){
-  try{
-    const url = thumbDataUrlFromBytes(bytes);
-    localStorage.setItem("thumb420_" + slot, JSON.stringify({crc: crcHex(crc), img: url}));
-  }catch(e){}
+  try{ localStorage.setItem("thumb420_" + slot, JSON.stringify({crc: crcHex(crc), img: thumbDataUrlFromBytes(bytes)})); }catch(e){}
 }
 function saveFullThumb(slot, crc){
   try{
@@ -1180,20 +1300,24 @@ function renderSsMask(){
 }
 function readSsMask(){ let v = ssMaskV >>> 0; document.querySelectorAll("#ssMask input").forEach(c => { const bit = (1 << +c.dataset.n) >>> 0; v = (c.checked ? (v | bit) : (v & ~bit)) >>> 0; }); return v; }
 
-/* ---------- Image & Designer Renderer ---------- */
-let activeTab = "photo", srcImg = null, desImg = null, renderT = 0, panX = 0, panY = 0;
-function schedule(){ clearTimeout(renderT); renderT = setTimeout(render, 50); }
-function setTab(tab){
-  activeTab = tab;
-  $("tabPhoto").className = tab === "photo" ? "pri" : "";
-  $("tabDesign").className = tab === "design" ? "pri" : "";
-  $("panePhoto").hidden = tab !== "photo";
-  $("paneDesign").hidden = tab !== "design";
-  $("prev").style.cursor = tab === "photo" ? "grab" : "default";
-  render();
+/* ---------- Graphic Helpers: Crisp Text & Generative Art ---------- */
+function fillRectIdx(idx, pw, ph, x, y, w, h, ink){
+  const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y));
+  const x1 = Math.min(pw, Math.round(x + w)), y1 = Math.min(ph, Math.round(y + h));
+  for (let py = y0; py < y1; py++) for (let px = x0; px < x1; px++) idx[py * pw + px] = ink;
 }
-$("tabPhoto").onclick = () => setTab("photo");
-$("tabDesign").onclick = () => setTab("design");
+
+function drawCrispText(idx, pw, ph, ink, drawFn){
+  const sc = document.createElement("canvas"); sc.width = pw; sc.height = ph;
+  const sg = sc.getContext("2d");
+  sg.clearRect(0, 0, pw, ph);
+  sg.fillStyle = "#000";
+  drawFn(sg);
+  const d = sg.getImageData(0, 0, pw, ph).data;
+  for (let i = 0; i < pw * ph; i++){
+    if (d[i * 4 + 3] >= 115) idx[i] = ink;
+  }
+}
 
 function wrapLines(ctx, text, maxW){
   const out = [];
@@ -1210,68 +1334,230 @@ function wrapLines(ctx, text, maxW){
   return out;
 }
 
-function drawDesigner(g, pw, ph){
+function drawDesignerIdx(pw, ph){
   const th = $("desTheme").value;
-  const pal = th === "dark" ? {bg:"#000", fg:"#fff", sub:"#ebc814", acc:"#c81e1e", hd:"#000", hfg:"#fff"}
-    : th === "badge" ? {bg:"#fff", fg:"#000", sub:"#c81e1e", acc:"#ebc814", hd:"#000", hfg:"#fff"}
-    : th === "alert" ? {bg:"#ebc814", fg:"#000", sub:"#c81e1e", acc:"#000", hd:"#000", hfg:"#ebc814"}
-    : {bg:"#fff", fg:"#000", sub:"#444", acc:"#c81e1e", hd:"#fff", hfg:"#000"};
-  g.fillStyle = pal.bg; g.fillRect(0, 0, pw, ph);
-  g.strokeStyle = pal.acc; g.lineWidth = 4; g.strokeRect(6, 6, pw - 12, ph - 12);
-
+  const sz = $("desSize").value;
   const h1 = $("desH1").value.trim(), h2 = $("desH2").value.trim();
   const body = $("desBody").value, foot = $("desFoot").value.trim();
-  const hasImg = !!desImg;
-  const imgBox = hasImg ? (pw > ph ? 116 : 108) : 0;
-  let y = 18;
+  const idx = new Uint8Array(pw * ph);
 
-  if (th === "badge" || th === "alert"){
-    const hh = 64;
-    g.fillStyle = pal.hd; g.fillRect(6, 6, pw - 12, hh);
-    g.fillStyle = pal.acc; g.fillRect(6, 6 + hh, pw - 12, 4);
-    g.fillStyle = pal.hfg; g.font = "bold 28px system-ui, sans-serif";
-    g.fillText(h1, 18, 48, pw - 36);
-    y = 6 + hh + 28;
+  /* Colors: 0=White, 1=Black, 2=Red, 3=Yellow */
+  const isDark = th === "dark";
+  idx.fill(isDark ? 1 : 0);
+
+  const m = 24;
+  const h1Sz = sz === "lg" ? 36 : sz === "sm" ? 24 : 30;
+  const h1Font = "700 " + h1Sz + "px system-ui, sans-serif";
+  const h2Font = "600 16px system-ui, sans-serif";
+  const bFont = "15px system-ui, sans-serif";
+  const fFont = "600 13px system-ui, sans-serif";
+
+  const hasImg = !!desImg;
+  const imgBox = hasImg ? (pw > ph ? 114 : 104) : 0;
+  let curY = m;
+
+  if (th === "swiss"){
+    const bandH = Math.round(ph * 0.34);
+    fillRectIdx(idx, pw, ph, 0, 0, pw, bandH, 3); /* Yellow block */
+    fillRectIdx(idx, pw, ph, 0, bandH, pw, 4, 1); /* Black divider */
+    drawCrispText(idx, pw, ph, 1, g => {
+      g.font = h1Font;
+      const lines = wrapLines(g, h1, pw - m * 2).slice(0, 2);
+      let y = Math.round(bandH * 0.5 - (lines.length - 1) * (h1Sz * 0.55) + h1Sz * 0.34);
+      for (const ln of lines){ g.fillText(ln, m, y, pw - m * 2); y += h1Sz + 4; }
+    });
+    curY = bandH + 26;
+  } else if (th === "exhibit"){
+    if (hasImg){
+      const imgH = Math.round(ph * 0.44);
+      const ic = document.createElement("canvas"); ic.width = pw - m * 2; ic.height = imgH;
+      const ig = ic.getContext("2d", {willReadFrequently: true});
+      ig.fillStyle = "#fff"; ig.fillRect(0, 0, ic.width, ic.height);
+      const sw = desImg.naturalWidth || desImg.width, sh = desImg.naturalHeight || desImg.height;
+      const k = Math.min(ic.width / sw, ic.height / sh);
+      const dw = sw * k, dh = sh * k;
+      ig.imageSmoothingEnabled = sw >= ic.width;
+      ig.drawImage(desImg, (ic.width - dw) / 2, (ic.height - dh) / 2, dw, dh);
+      const pf = prepare(ig.getImageData(0, 0, ic.width, ic.height).data, {bri:0, con:5, sat:15, gamma:1.2, wClip:6, style:"natural"}, ic.width, ic.height);
+      const q = quantize(pf, "fs", "natural", ic.width, ic.height);
+      for (let yy = 0; yy < ic.height; yy++) for (let xx = 0; xx < ic.width; xx++) idx[(m + yy) * pw + m + xx] = q[yy * ic.width + xx];
+      fillRectIdx(idx, pw, ph, m, m + imgH + 10, 48, 3, 2);
+      curY = m + imgH + 34;
+    } else {
+      fillRectIdx(idx, pw, ph, m, m, 36, 6, 2);
+      curY = m + 38;
+    }
+    if (h1){
+      drawCrispText(idx, pw, ph, 1, g => { g.font = h1Font; g.fillText(h1, m, curY, pw - m * 2); });
+      curY += Math.round(h1Sz * 0.85);
+    }
   } else {
-    g.fillStyle = pal.fg; g.font = "bold 30px system-ui, sans-serif";
-    g.fillText(h1, 20, 48, pw - 40);
-    g.fillStyle = pal.acc; g.fillRect(20, 58, pw - 40, 3);
-    y = 82;
+    /* Placard or Dark Gallery */
+    fillRectIdx(idx, pw, ph, m, m, 36, 5, 2);
+    curY = m + 34;
+    if (h1){
+      drawCrispText(idx, pw, ph, isDark ? 0 : 1, g => {
+        g.font = h1Font;
+        for (const ln of wrapLines(g, h1, pw - m * 2).slice(0, 2)){
+          g.fillText(ln, m, curY, pw - m * 2);
+          curY += h1Sz + 3;
+        }
+      });
+      curY -= 4;
+    }
+    fillRectIdx(idx, pw, ph, m, curY, pw - m * 2, 2, isDark ? 3 : 2);
+    curY += 22;
   }
 
-  const textW = pw - 40 - (hasImg && pw > ph ? imgBox + 12 : 0);
+  const sideRight = hasImg && th !== "exhibit" && pw > ph;
+  const sideBottom = hasImg && th !== "exhibit" && pw <= ph;
+  const textW = pw - m * 2 - (sideRight ? imgBox + 14 : 0);
+
   if (h2){
-    g.fillStyle = pal.sub; g.font = "600 18px system-ui, sans-serif";
-    for (const ln of wrapLines(g, h2, textW).slice(0, 2)){
-      g.fillText(ln, 20, y, textW); y += 22;
-    }
-    y += 6;
+    const subInk = isDark ? 3 : 2;
+    drawCrispText(idx, pw, ph, subInk, g => {
+      g.font = h2Font;
+      for (const ln of wrapLines(g, h2, textW).slice(0, 2)){
+        g.fillText(ln, m, curY, textW);
+        curY += 20;
+      }
+    });
+    curY += 6;
   }
   if (body){
-    g.fillStyle = pal.fg; g.font = "16px system-ui, sans-serif";
-    const maxY = ph - (foot ? 46 : 20) - (hasImg && pw < ph ? imgBox + 12 : 0);
-    for (const ln of wrapLines(g, body, textW)){
-      if (y > maxY) break;
-      g.fillText(ln, 20, y, textW); y += 21;
-    }
+    const maxY = ph - (foot ? 46 : m) - (sideBottom ? imgBox + 12 : 0);
+    drawCrispText(idx, pw, ph, isDark ? 0 : 1, g => {
+      g.font = bFont;
+      for (const ln of wrapLines(g, body, textW)){
+        if (curY > maxY) break;
+        g.fillText(ln, m, curY, textW);
+        curY += 21;
+      }
+    });
   }
-  if (hasImg){
-    const ix = pw > ph ? pw - 20 - imgBox : (pw - imgBox) / 2;
-    const iy = pw > ph ? Math.max(76, (ph - 44 - imgBox) / 2 + 24) : ph - (foot ? 46 : 20) - imgBox;
+  if (hasImg && th !== "exhibit"){
+    const ix = sideRight ? pw - m - imgBox : Math.round((pw - imgBox) / 2);
+    const iy = sideRight ? ph - (foot ? 48 : m) - imgBox : ph - (foot ? 48 : m) - imgBox;
+    const ic = document.createElement("canvas"); ic.width = imgBox; ic.height = imgBox;
+    const ig = ic.getContext("2d", {willReadFrequently: true});
+    ig.fillStyle = "#fff"; ig.fillRect(0, 0, imgBox, imgBox);
     const sw = desImg.naturalWidth || desImg.width, sh = desImg.naturalHeight || desImg.height;
     const k = Math.min(imgBox / sw, imgBox / sh);
     const dw = sw * k, dh = sh * k;
-    g.fillStyle = "#fff"; g.fillRect(ix, iy, imgBox, imgBox);
-    g.imageSmoothingEnabled = sw >= imgBox;
-    g.drawImage(desImg, ix + (imgBox - dw) / 2, iy + (imgBox - dh) / 2, dw, dh);
-    g.imageSmoothingEnabled = true;
+    ig.imageSmoothingEnabled = sw >= imgBox;
+    ig.drawImage(desImg, (imgBox - dw) / 2, (imgBox - dh) / 2, dw, dh);
+    const pf = prepare(ig.getImageData(0, 0, imgBox, imgBox).data, {bri:0, con:0, sat:10, gamma:1.15, wClip:8, style:"natural"}, imgBox, imgBox);
+    const q = quantize(pf, sw < imgBox ? "none" : "atk", "natural", imgBox, imgBox);
+    for (let yy = 0; yy < imgBox; yy++) for (let xx = 0; xx < imgBox; xx++) idx[(iy + yy) * pw + ix + xx] = q[yy * imgBox + xx];
   }
   if (foot){
-    g.fillStyle = pal.acc; g.fillRect(20, ph - 38, pw - 40, 2);
-    g.fillStyle = pal.fg; g.font = "600 15px system-ui, sans-serif";
-    g.fillText(foot, 20, ph - 18, pw - 40);
+    fillRectIdx(idx, pw, ph, m, ph - 36, pw - m * 2, 1, isDark ? 3 : 1);
+    drawCrispText(idx, pw, ph, isDark ? 3 : 1, g => { g.font = fFont; g.fillText(foot, m, ph - 17, pw - m * 2); });
   }
+  return idx;
 }
+
+/* ---------- Generative Art Renderer (JS) ---------- */
+let artSeed = (Date.now() ^ 0x5A3C9E17) >>> 0;
+function rng32(st){ st.v = (st.v || 1) >>> 0; st.v ^= st.v << 13; st.v ^= st.v >>> 17; st.v ^= st.v << 5; return st.v >>> 0; }
+function drawGenArtIdx(kind, pw, ph){
+  const idx = new Uint8Array(pw * ph);
+  const st = {v: artSeed};
+  if (kind === "mondrian"){
+    const vx = [Math.round(pw * 0.22 + (rng32(st) % Math.round(pw * 0.14))),
+                Math.round(pw * 0.48 + (rng32(st) % Math.round(pw * 0.16))),
+                Math.round(pw * 0.74 + (rng32(st) % Math.round(pw * 0.14)))];
+    const hy = [Math.round(ph * 0.24 + (rng32(st) % Math.round(ph * 0.16))),
+                Math.round(ph * 0.62 + (rng32(st) % Math.round(ph * 0.16)))];
+    const sv = [], sh = [], col = [];
+    for (let i = 0; i < 6; i++){ sv.push((rng32(st) & 3) === 0); sh.push((rng32(st) & 3) === 0); }
+    const wtab = [0,0,0,0,0,0,0,0,0, 2,2,2, 3,3, 1,1];
+    for (let i = 0; i < 12; i++) col.push(wtab[rng32(st) & 15]);
+    col[rng32(st) % 12] = 2; col[rng32(st) % 12] = 3;
+    for (let y = 0; y < ph; y++){
+      const r = y < hy[0] ? 0 : y < hy[1] ? 1 : 2;
+      const onH = (y >= hy[0] - 2 && y < hy[0] + 2) || (y >= hy[1] - 2 && y < hy[1] + 2);
+      for (let x = 0; x < pw; x++){
+        const c = x < vx[0] ? 0 : x < vx[1] ? 1 : x < vx[2] ? 2 : 3;
+        const onV = (x >= vx[0] - 2 && x < vx[0] + 2) || (x >= vx[1] - 2 && x < vx[1] + 2) || (x >= vx[2] - 2 && x < vx[2] + 2);
+        let line = false;
+        if (onH){ const hi = y < hy[1] ? 0 : 3; if (!sh[hi + (c > 2 ? 2 : c)]) line = true; }
+        if (onV){ const vi = x < vx[1] ? 0 : x < vx[2] ? 2 : 4; if (!sv[vi + (r > 1 ? 1 : r)]) line = true; }
+        if (line){ idx[y * pw + x] = 1; continue; }
+        let cc = c, rr = r;
+        if (cc > 0 && sv[(cc === 1 ? 0 : cc === 2 ? 2 : 4) + (rr > 1 ? 1 : rr)]) cc--;
+        if (rr > 0 && sh[(rr === 1 ? 0 : 3) + (cc > 2 ? 2 : cc)]) rr--;
+        idx[y * pw + x] = col[rr * 4 + cc];
+      }
+    }
+  } else if (kind === "supr"){
+    idx.fill(0);
+    const v = rng32(st) & 3;
+    const inBox = (x, y, cx, cy, hw, hh, ca, sa, sc) => {
+      const dx = x - cx, dy = y - cy, u = dx * ca + dy * sa, vv = -dx * sa + dy * ca;
+      return u >= -hw * sc && u <= hw * sc && vv >= -hh * sc && vv <= hh * sc;
+    };
+    const sx = pw / 400, sy = ph / 300;
+    for (let y = 0; y < ph; y++){
+      const py = ((v & 2) ? ph - 1 - y : y) / sy;
+      for (let x = 0; x < pw; x++){
+        const px = ((v & 1) ? pw - 1 - x : x) / sx;
+        let ink = 0;
+        if ((px - 275) * (px - 275) + (py - 95) * (py - 95) <= 42 * 42) ink = 3;
+        if (inBox(px, py, 165, 165, 76, 56, 4, 3, 5)) ink = 2;
+        if (inBox(px, py, 195, 145, 115, 16, 3, -4, 5)) ink = 1;
+        if (inBox(px, py, 110, 72, 20, 20, 4, 3, 5)) ink = 1;
+        if (inBox(px, py, 290, 225, 22, 10, 3, -4, 5)) ink = 2;
+        idx[y * pw + x] = ink;
+      }
+    }
+  } else {
+    /* Bauhaus 4x3 or 3x4 exact tiles */
+    const cols = pw > ph ? 4 : 3, rows = pw > ph ? 3 : 4, ts = 100;
+    const pairs = [[0,1], [0,2], [0,3], [3,1], [2,0], [0,1]];
+    for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++){
+      const h = (artSeed ^ Math.imul(ty * cols + tx + 1, 2654435761)) >>> 0;
+      const motif = (h >>> 4) % 6, rot = (h >>> 8) & 3, pr = pairs[(h >>> 12) % 6];
+      for (let ly = 0; ly < ts; ly++) for (let lx = 0; lx < ts; lx++){
+        const rx = (rot === 1 || rot === 2) ? 99 - lx : lx;
+        const ry = (rot === 2 || rot === 3) ? 99 - ly : ly;
+        let hit = false;
+        if (motif === 0) hit = (rx * rx + ry * ry <= 100 * 100);
+        else if (motif === 1){ const dx = lx - 50, dy = ly - 50; hit = (dx * dx + dy * dy <= 36 * 36); }
+        else if (motif === 2){ const dx = rx - 50; hit = (dx * dx + ry * ry <= 50 * 50); }
+        else if (motif === 3) hit = (rx < ry);
+        else if (motif === 4){ const dx = lx - 50, dy = ly - 50, d2 = dx * dx + dy * dy; hit = (d2 <= 42 * 42 && d2 >= 22 * 22); }
+        else hit = (rx < 50);
+        idx[(ty * ts + ly) * pw + tx * ts + lx] = pr[hit ? 1 : 0];
+      }
+    }
+  }
+  return idx;
+}
+
+/* ---------- Tabs & Main Render ---------- */
+let activeTab = "photo", srcImg = null, desImg = null, renderT = 0, panX = 0, panY = 0;
+function schedule(){ clearTimeout(renderT); renderT = setTimeout(render, 45); }
+function setTab(tab){
+  activeTab = tab;
+  $("tabPhoto").className = tab === "photo" ? "pri" : "";
+  $("tabDesign").className = tab === "design" ? "pri" : "";
+  $("tabArt").className = tab === "art" ? "pri" : "";
+  $("panePhoto").hidden = tab !== "photo";
+  $("paneDesign").hidden = tab !== "design";
+  $("paneArt").hidden = tab !== "art";
+  $("prev").style.cursor = tab === "photo" ? "grab" : "default";
+  if (tab === "art" && !$("slTitle").dataset.edited) $("slTitle").value = $("artGenKind").options[$("artGenKind").selectedIndex].text.split(" ")[0];
+  render();
+}
+$("tabPhoto").onclick = () => setTab("photo");
+$("tabDesign").onclick = () => setTab("design");
+$("tabArt").onclick = () => setTab("art");
+$("bArtMix").onclick = () => { artSeed = ((artSeed * 1664525 + 1013904223) ^ Date.now()) >>> 0; render(); };
+$("artGenKind").onchange = () => {
+  if (!$("slTitle").dataset.edited) $("slTitle").value = $("artGenKind").options[$("artGenKind").selectedIndex].text.split(" ")[0];
+  render();
+};
 
 function render(){
   const portrait = $("layout").value === "port";
@@ -1281,41 +1567,68 @@ function render(){
   pv.width = pw; pv.height = ph;
   pv.className = portrait ? "port" : "";
 
-  if (activeTab === "photo" && !srcImg){
-    const g = pv.getContext("2d");
-    g.fillStyle = "#fff"; g.fillRect(0, 0, pw, ph);
-    frame = null; packed = null; thumbBytes = null;
-    $("upinfo").textContent = "";
-    refreshUp();
-    return;
-  }
+  let idx = null;
+  if (activeTab === "photo"){
+    $("matCap").hidden = $("matMode").value !== "exhibit";
+    if (!srcImg){
+      const g = pv.getContext("2d");
+      g.fillStyle = $("epaperSim").checked ? "#e6e2d8" : "#fff";
+      g.fillRect(0, 0, pw, ph);
+      frame = null; packed = null; thumbBytes = null;
+      $("upinfo").textContent = "";
+      refreshUp();
+      return;
+    }
+    const mat = $("matMode").value;
+    const mx = mat === "thin" ? 12 : mat === "exhibit" ? 22 : 0;
+    const myTop = mat === "thin" ? 12 : mat === "exhibit" ? 22 : 0;
+    const myBot = mat === "thin" ? 12 : mat === "exhibit" ? 46 : 0;
+    const iwBox = pw - mx * 2, ihBox = ph - myTop - myBot;
 
-  const c = document.createElement("canvas"); c.width = pw; c.height = ph;
-  const g = c.getContext("2d", {willReadFrequently: true});
-  if (activeTab === "design"){
-    drawDesigner(g, pw, ph);
-    if (!$("slTitle").dataset.edited) $("slTitle").value = ($("desH1").value || "").trim().slice(0, 31);
-  } else {
-    g.fillStyle = "#fff"; g.fillRect(0, 0, pw, ph);
+    const c = document.createElement("canvas"); c.width = iwBox; c.height = ihBox;
+    const g = c.getContext("2d", {willReadFrequently: true});
+    g.fillStyle = "#fff"; g.fillRect(0, 0, iwBox, ihBox);
     const rot = +$("rot").value, fit = $("fit").value;
     const sw0 = srcImg.naturalWidth || srcImg.width, sh0 = srcImg.naturalHeight || srcImg.height;
     const sw = rot % 180 ? sh0 : sw0, sh = rot % 180 ? sw0 : sh0;
-    let dw = pw, dh = ph;
-    if (fit !== "stretch"){ const k = fit === "cover" ? Math.max(pw / sw, ph / sh) : Math.min(pw / sw, ph / sh); dw = sw * k; dh = sh * k; }
+    let dw = iwBox, dh = ihBox;
+    if (fit !== "stretch"){ const k = fit === "cover" ? Math.max(iwBox / sw, ihBox / sh) : Math.min(iwBox / sw, ihBox / sh); dw = sw * k; dh = sh * k; }
     { const z = +$("zoom").value / 100; dw *= z; dh *= z; }
-    { const mx = Math.abs(dw - pw) / 2, my = Math.abs(dh - ph) / 2; panX = Math.max(-mx, Math.min(mx, panX)); panY = Math.max(-my, Math.min(my, panY)); }
-    const iw = rot % 180 ? dh : dw, ih = rot % 180 ? dw : dh;
-    g.translate(pw / 2 + panX, ph / 2 + panY); g.rotate(rot * Math.PI / 180);
-    g.imageSmoothingQuality = "high";
-    g.drawImage(srcImg, -iw / 2, -ih / 2, iw, ih);
-  }
+    { const limX = Math.abs(dw - iwBox) / 2, limY = Math.abs(dh - ihBox) / 2; panX = Math.max(-limX, Math.min(limX, panX)); panY = Math.max(-limY, Math.min(limY, panY)); }
+    const dwR = rot % 180 ? dh : dw, dhR = rot % 180 ? dw : dh;
+    g.translate(iwBox / 2 + panX, ihBox / 2 + panY); g.rotate(rot * Math.PI / 180);
+    g.imageSmoothingEnabled = $("scaleMode").value === "smooth";
+    if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "high";
+    g.drawImage(srcImg, -dwR / 2, -dhR / 2, dwR, dhR);
 
-  const bri = activeTab === "photo" ? +$("bri").value : 0;
-  const con = activeTab === "photo" ? +$("con").value : 0;
-  const dmode = activeTab === "photo" ? $("dith").value : "none";
-  const pmode = activeTab === "photo" ? $("palMode").value : "bwry";
-  const pf = prepare(g.getImageData(0, 0, pw, ph).data, bri, con, pw, ph);
-  const idx = quantize(pf, dmode, pmode, pw, ph);
+    const style = $("artStyle").value;
+    const opts = {
+      bri: +$("bri").value, con: +$("con").value,
+      sat: +$("sat").value, gamma: +$("gamma").value / 100,
+      wClip: +$("wClip").value, style: style
+    };
+    const pf = prepare(g.getImageData(0, 0, iwBox, ihBox).data, opts, iwBox, ihBox);
+    const q = quantize(pf, $("dith").value, style, iwBox, ihBox);
+
+    idx = new Uint8Array(pw * ph);
+    idx.fill(0);
+    for (let y = 0; y < ihBox; y++) for (let x = 0; x < iwBox; x++) idx[(myTop + y) * pw + mx + x] = q[y * iwBox + x];
+    if (mat === "exhibit"){
+      const cap = ($("matCap").value || $("slTitle").value || "").trim();
+      if (cap){
+        drawCrispText(idx, pw, ph, 1, cg => {
+          cg.font = "600 14px system-ui, sans-serif";
+          cg.textAlign = "center";
+          cg.fillText(cap, pw / 2, ph - 18, pw - mx * 2);
+        });
+      }
+    }
+  } else if (activeTab === "design"){
+    idx = drawDesignerIdx(pw, ph);
+    if (!$("slTitle").dataset.edited) $("slTitle").value = ($("desH1").value || "").trim().slice(0, 31);
+  } else {
+    idx = drawGenArtIdx($("artGenKind").value, pw, ph);
+  }
 
   const showPal = $("epaperSim").checked ? PAL_INK : PAL_SCR;
   const pg = pv.getContext("2d"), im = pg.createImageData(pw, ph);
@@ -1335,31 +1648,35 @@ function render(){
   refreshUp();
 }
 
-["fit", "rot", "dith", "palMode", "bri", "con", "zoom", "layout", "flip180", "epaperSim",
- "desTheme", "desH1", "desH2", "desBody", "desFoot"].forEach(id => {
-  $(id).addEventListener("input", () => {
-    $("zoomVal").textContent = $("zoom").value + "%";
-    $("briVal").textContent = $("bri").value;
-    $("conVal").textContent = $("con").value;
-    schedule();
-  });
+function syncSliders(){
+  $("zoomVal").textContent = $("zoom").value + "%";
+  $("briVal").textContent = $("bri").value;
+  $("conVal").textContent = $("con").value;
+  const s = +$("sat").value; $("satVal").textContent = (s > 0 ? "+" : "") + s;
+  $("gammaVal").textContent = (+$("gamma").value / 100).toFixed(2);
+  $("wClipVal").textContent = $("wClip").value + "%";
+}
+["fit", "rot", "scaleMode", "dith", "artStyle", "matMode", "matCap", "bri", "con", "sat", "gamma", "wClip", "zoom",
+ "layout", "flip180", "epaperSim", "desTheme", "desSize", "desH1", "desH2", "desBody", "desFoot"].forEach(id => {
+  $(id).addEventListener("input", () => { syncSliders(); schedule(); });
 });
 ["fit", "rot", "layout"].forEach(id => $(id).addEventListener("input", () => { panX = panY = 0; }));
 $("slTitle").addEventListener("input", () => { $("slTitle").dataset.edited = $("slTitle").value ? "1" : ""; });
-$("bPan0").onclick = () => { panX = panY = 0; $("zoom").value = 100; $("zoomVal").textContent = "100%"; schedule(); };
+$("bPan0").onclick = () => { panX = panY = 0; $("zoom").value = 100; $("bri").value = 0; $("con").value = 0; $("sat").value = 15; $("gamma").value = 120; $("wClip").value = 6; syncSliders(); schedule(); };
+$("bLiftDark").onclick = () => { $("gamma").value = 145; $("bri").value = 12; $("con").value = 12; syncSliders(); schedule(); };
 {
   const pv = $("prev"); let drag = null;
   pv.addEventListener("pointerdown", e => { if (activeTab !== "photo" || !srcImg) return; drag = {x: e.clientX, y: e.clientY, px: panX, py: panY}; pv.setPointerCapture(e.pointerId); pv.style.cursor = "grabbing"; });
   pv.addEventListener("pointermove", e => { if (!drag) return; const r = pv.getBoundingClientRect(); panX = drag.px + (e.clientX - drag.x) * pv.width / r.width; panY = drag.py + (e.clientY - drag.y) * pv.height / r.height; schedule(); });
   const end = () => { drag = null; pv.style.cursor = activeTab === "photo" ? "grab" : "default"; };
   pv.addEventListener("pointerup", end); pv.addEventListener("pointercancel", end);
-  pv.addEventListener("wheel", e => { if (activeTab !== "photo" || !srcImg) return; e.preventDefault(); const z = $("zoom"); z.value = Math.max(100, Math.min(400, +z.value - Math.sign(e.deltaY) * 10)); $("zoomVal").textContent = z.value + "%"; schedule(); }, {passive: false});
+  pv.addEventListener("wheel", e => { if (activeTab !== "photo" || !srcImg) return; e.preventDefault(); const z = $("zoom"); z.value = Math.max(100, Math.min(400, +z.value - Math.sign(e.deltaY) * 10)); syncSliders(); schedule(); }, {passive: false});
 }
 $("file").onchange = () => {
   const f = $("file").files[0]; if (!f) return;
   const img = new Image();
   img.onload = () => {
-    srcImg = img; panX = panY = 0; $("zoom").value = 100; $("zoomVal").textContent = "100%";
+    srcImg = img; panX = panY = 0; $("zoom").value = 100; syncSliders();
     if (!$("slTitle").dataset.edited) $("slTitle").value = f.name.replace(/\.[^.]+$/, "").slice(0, 31);
     render();
   };
@@ -1514,7 +1831,8 @@ $("bSysSave").onclick = async () => {
 };
 
 const DEMO_STAGES = [
-  ["demoSplash", 0x10, "d_splash"], ["demoTestcard", 0x20, "d_test"], ["demoPatternC", 0x80, "d_grid"],
+  ["demoSplash", 0x10, "d_splash"], ["demoMondrian", 0x0100, "d_mon"], ["demoSupr", 0x0200, "d_sup"],
+  ["demoBauhaus", 0x0400, "d_bau"], ["demoTestcard", 0x20, "d_test"], ["demoPatternC", 0x80, "d_grid"],
   ["demoSpiral", 0x40, "d_spiral"], ["demoSlide", 0x04, "d_slide"], ["demoHwInfo", 0x08, "d_hw"], ["demoRipples", 0x1000, "d_rip"]
 ];
 const demoMask = () => DEMO_STAGES.reduce((m, [id, bit]) => $(id).checked ? m | bit : m, 0);
@@ -1623,6 +1941,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 window.addEventListener("appinstalled", () => { installEv = null; $("bInstall").hidden = true; });
 $("bInstall").onclick = async () => { if (!installEv) return; installEv.prompt(); try{ await installEv.userChoice; }catch(e){} installEv = null; $("bInstall").hidden = true; };
 
+syncSliders();
 applyLang();
 setState(false, "st_off");
 renderSlots(null);
