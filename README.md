@@ -12,7 +12,7 @@
 
 Custom firmware and a zero-dependency Web Bluetooth PWA console that turns a **Hanshow Polaris Pro 420 QN** (`HSEL3_04_20M_32`) 4.20″ electronic shelf label into a standalone **4-colour e-paper photo frame and art gallery placard**.
 
-Control page (HTTPS / Web Bluetooth): **<https://steanlab.github.io/Pigment420/>** *(Chrome or Edge on Android and desktop)*.
+Control page (HTTPS / Web Bluetooth): **<https://steanlab.github.io/pigment420/>** *(Chrome or Edge on Android and desktop)*.
 
 > **Port origin:** Pigment420 is ported from [**steanlab/badge437**](https://github.com/steanlab/badge437) (originally built for the 4.37″ `480×176` Hanshow Nebular Pro 437Q-N on TLSR8258), adapted to the 4.20″ Polaris Pro 420 QN (`JD79668` OTP panel, 1 MiB flash, `ST25DV` NFC) and redesigned around photo-frame and gallery exhibition workflows.
 
