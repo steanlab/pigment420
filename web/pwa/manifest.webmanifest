@@ -1,0 +1,11 @@
+{
+  "name": "badge420 console",
+  "short_name": "badge420",
+  "description": "Console for Hanshow Polaris Pro 420 QN (400x300 BWRY e-paper on TLSR8359): slides over Bluetooth",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14161a",
+  "theme_color": "#14161a"
+}
