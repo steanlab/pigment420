@@ -1,7 +1,7 @@
 {
-  "name": "badge420 console",
-  "short_name": "badge420",
-  "description": "Console for Hanshow Polaris Pro 420 QN (400x300 BWRY e-paper on TLSR8359): slides over Bluetooth",
+  "name": "Pigment420",
+  "short_name": "Pigment420",
+  "description": "Pigment420 — wireless e-paper photo frame and gallery placard console (400x300 BWRY)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
