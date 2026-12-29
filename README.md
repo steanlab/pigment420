@@ -8,6 +8,7 @@
 ![NFC](https://img.shields.io/badge/NFC-ST25DV-informational)
 ![WebBluetooth](https://img.shields.io/badge/Web%20Bluetooth-Chrome%20%2F%20Edge-4285F4?logo=googlechrome&logoColor=white)
 ![Flash](https://img.shields.io/badge/First%20flash-programmer%20wire%20required-red)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 Custom firmware and a zero-dependency Web Bluetooth PWA console that turns a **Hanshow Polaris Pro 420 QN** (`HSEL3_04_20M_32`) 4.20″ electronic shelf label into a standalone **4-colour e-paper photo frame and art gallery placard**.
 
